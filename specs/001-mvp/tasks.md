@@ -8,7 +8,7 @@ Every task ends with `pnpm typecheck && pnpm lint && pnpm test` green and the "C
 
 - [x] **T01 Scaffold.** Next.js 16 + TypeScript strict + Tailwind 4 + ESLint + Prettier, pnpm, `src/` layout from plan section 6, scripts `dev`, `build`, `start`, `typecheck`, `lint`, `test`, `test:e2e`, `db:generate`, `db:migrate`, `db:seed`. The repo already has `specs/` and `CLAUDE.md`: scaffold in a temporary folder and move the files in.
   Check: `pnpm dev` serves a page, `pnpm build` passes.
-- [ ] **T02 Database.** Drizzle + postgres.js, `forms` and `submissions` tables (plan section 3), first migration, local `formpad_dev` and `formpad_test` databases, `.env.example`.
+- [x] **T02 Database.** Drizzle + postgres.js, `forms` and `submissions` tables (plan section 3), first migration, local `formpad_dev` and `formpad_test` databases, `.env.example`.
   Check: `pnpm db:migrate` on an empty database creates all tables.
 - [ ] **T03 Auth.** [P] Better Auth (email + password, autoSignIn, min length 8), its tables via migration, `/api/auth/[...all]`, `requireUser()`, `proxy.ts` redirect with return URL, `/login` and `/signup` pages, sign out in the app header, "Use demo account" button.
   Check: sign up, sign out, sign in, wrong password error, redirect back after login (US1).

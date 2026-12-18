@@ -23,9 +23,9 @@ Every task ends with `pnpm typecheck && pnpm lint && pnpm test` green and the "C
   Check: every block type can be added (via `+`), edited and deleted.
 - [x] **T07 Slash menu and block actions.** `/` command menu (cmdk), keyboard insert, duplicate, delete, required toggle, change type where compatible, drag and drop and keyboard reorder (dnd-kit).
   Check: US2 criteria for the menu and reorder.
-- [ ] **T08 Autosave.** Debounced single-flight save queue, status pill, retry with backoff, server-side validation of the definition.
+- [x] **T08 Autosave.** Debounced single-flight save queue, status pill, retry with backoff, server-side validation of the definition.
   Check: rapid typing then reload loses nothing; offline shows "Not saved, retrying".
-- [ ] **T09 Publish, close, share.** Publish and "Publish changes", Draft / Published / Closed / Unpublished changes badges, close and reopen, Share tab with copy link and open.
+- [x] **T09 Publish, close, share.** Publish and "Publish changes", Draft / Published / Closed / Unpublished changes badges, close and reopen, Share tab with copy link and open.
   Check: US3.
 
 **Phase 1 review:** review agent on the phase diff (owner scoping, validation, UI states). Fix findings, then demo to the human.

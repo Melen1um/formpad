@@ -55,7 +55,7 @@ Every task ends with `pnpm typecheck && pnpm lint && pnpm test` green and the "C
 - [x] **T16 Per-question summary.** Bars for choice and rating counts, answer counts for the rest, on the results page.
   Check: counts match the table.
 - [x] **T17 Embed.** `?embed=1` mode without page chrome, iframe snippet with copy button on the Share tab, framing headers from plan section 5.
-  Check: snippet works in a plain local HTML file.
+  Check: snippet works in a plain local HTML file and on a page served from another origin; the frame grows and shrinks with the form.
 
 ## Phase 5. Polish, quality, delivery
 
@@ -67,7 +67,7 @@ Every task ends with `pnpm typecheck && pnpm lint && pnpm test` green and the "C
   Check: `pnpm test:e2e` green twice in a row.
 - [ ] **T21 CI.** GitHub Actions: install, typecheck, lint, unit, build, e2e with a Postgres 16 service.
   Check: green run on GitHub.
-- [ ] **T22 Final review.** Fresh review agent on the whole codebase against spec and constitution; accessibility and performance pass (Lighthouse on the public form, mobile).
+- [x] **T22 Final review.** Fresh review agent on the whole codebase against spec and constitution; accessibility and performance pass (Lighthouse on the public form, mobile).
   Check: no open high-severity findings; Lighthouse 90+ performance and accessibility.
 - [ ] **T23 Deploy.** Public GitHub repo, Vercel project in team "Asad" (region `fra1`), Neon database in Frankfurt (needs the account owner's approval), env variables, migrations in build, seed production, smoke test of the core journey on the live URL at desktop and phone width.
   Check: the e2e journey passes against the live URL.

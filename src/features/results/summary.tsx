@@ -31,7 +31,8 @@ export function Summary({ items, responsesHref }: { items: QuestionSummary[]; re
           {item.counts ? (
             <ul className="mt-4 flex flex-col gap-2.5">
               {item.counts.map((row) => {
-                const share = percent(row.count, item.type === "multi_choice" ? item.total : item.answered);
+                // Share of the people who answered this question (several boxes can be ticked).
+                const share = percent(row.count, item.answered);
                 return (
                   <li key={row.label} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 sm:grid-cols-[minmax(0,220px)_1fr_auto]">
                     <span className="truncate text-sm text-ink">{row.label}</span>

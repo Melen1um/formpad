@@ -72,6 +72,15 @@ export class SaveQueue<T> {
     this.clearTimer();
   }
 
+  /**
+   * Undo dispose(). React StrictMode unmounts and remounts effects once in development,
+   * so the owner calls this on every mount.
+   */
+  resume(): void {
+    this.disposed = false;
+    if (this.isDirty && !this.inFlight && !this.fatal) this.schedule(this.options.debounceMs);
+  }
+
   private schedule(ms: number) {
     this.clearTimer();
     if (this.disposed) return;

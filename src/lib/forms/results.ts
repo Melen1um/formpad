@@ -89,13 +89,14 @@ export function summarize(
 ): QuestionSummary[] {
   const total = submissions.length;
   return definition.blocks.filter(isQuestion).map((block) => {
-    const values: AnswerValue[] = [];
+    const answers: AnswerSnapshot[] = [];
     for (const submission of submissions) {
       const answer = submission.answers.find((a) => a.blockId === block.id);
       if (answer && answer.value !== null && !(Array.isArray(answer.value) && answer.value.length === 0)) {
-        values.push(answer.value);
+        answers.push(answer);
       }
     }
+    const values = answers.map((answer) => answer.value);
     const summary: QuestionSummary = {
       blockId: block.id,
       label: displayLabel(block.label),
@@ -105,15 +106,23 @@ export function summarize(
     };
 
     if (isChoice(block)) {
-      const counts = new Map<string, number>(block.options.map((option) => [option.label, 0]));
+      // Count by option id; older answers without ids fall back to the label.
+      const counts = new Map<string, number>(block.options.map((option) => [option.id, 0]));
+      const idByLabel = new Map(block.options.map((option) => [option.label, option.id]));
       let other = 0;
-      for (const value of values) {
-        for (const label of Array.isArray(value) ? value : [String(value)]) {
-          if (counts.has(label)) counts.set(label, (counts.get(label) ?? 0) + 1);
+      for (const answer of answers) {
+        const ids =
+          answer.optionIds ??
+          (Array.isArray(answer.value) ? answer.value : [String(answer.value)]).map((label) => idByLabel.get(label) ?? "");
+        for (const id of ids) {
+          if (counts.has(id)) counts.set(id, (counts.get(id) ?? 0) + 1);
           else other += 1;
         }
       }
-      summary.counts = [...counts].map(([label, count]) => ({ label, count }));
+      summary.counts = block.options.map((option, index) => ({
+        label: option.label.trim() || `Option ${index + 1}`,
+        count: counts.get(option.id) ?? 0,
+      }));
       if (other > 0) summary.counts.push({ label: "Removed options", count: other });
     } else if (block.type === "rating") {
       const numbers = values.map(Number).filter(Number.isFinite);

@@ -127,7 +127,7 @@ Block ids are short random strings created in the browser. Limits enforced by th
 | `/f/[slug]` | everyone | Public form (`?embed=1` hides page chrome) |
 | `/api/auth/[...all]` | everyone | Better Auth handler |
 
-Headers: app pages send `frame-ancestors 'none'`; `/f/*` allows framing for embeds.
+Headers: app pages send `frame-ancestors 'none'` and `X-Frame-Options: DENY`; `/f/*` sends no framing restriction, so embeds work on any site and even from a local HTML file (`frame-ancestors *` would block `file://`). The embedded form posts its height (a number only) to the parent; the snippet's listener checks the origin and resizes only the iframe that sent it.
 
 ## 6. Source layout
 

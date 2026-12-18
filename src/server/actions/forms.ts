@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { sanitizeLogic } from "@/lib/forms/logic";
+import { conditionProblems, sanitizeLogic } from "@/lib/forms/logic";
 import {
   LIMITS,
   formDefinitionSchema,
@@ -111,6 +111,12 @@ export async function publishFormAction(id: string): Promise<ActionResult<{ publ
     const parsed = parseDefinition(draft);
     if (!parsed) return { error: "The form has invalid content. Reload the page." };
     if (!parsed.blocks.some(isQuestion)) return { error: "Add at least one question before publishing." };
+    const [problem] = conditionProblems(parsed);
+    if (problem) {
+      const block = parsed.blocks.find((b) => b.id === problem.blockId);
+      const label = block && "label" in block ? block.label.trim() || "Untitled question" : "a question";
+      return { error: `The condition on "${label}" ${problem.message}.` };
+    }
     return { definition: prepareForPublishing(parsed) };
   });
   if (!result) return NOT_FOUND;

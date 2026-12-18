@@ -117,12 +117,15 @@ export function SharePanel() {
   );
 }
 
-/** iframe plus a tiny listener that sets its height from the form's messages. */
+/**
+ * iframe plus a tiny listener. The listener accepts messages only from the Formpad origin
+ * and only resizes the iframe that sent them, so several embeds on one page work.
+ */
 export function embedCode(origin: string, slug: string, title: string): string {
   const safeTitle = title.replace(/[<>"&]/g, "");
   return [
-    `<iframe src="${origin}/f/${slug}?embed=1" title="${safeTitle}" data-formpad="${slug}" width="100%" height="640" loading="lazy" style="border:0;max-width:720px"></iframe>`,
-    `<script>addEventListener("message",function(e){if(e.origin!=="${origin}")return;var d=e.data||{};if(d.type!=="formpad:height")return;var f=document.querySelector('iframe[data-formpad="'+d.slug+'"]');if(f)f.style.height=d.height+"px"})</script>`,
+    `<iframe src="${origin}/f/${slug}?embed=1" title="${safeTitle}" data-formpad width="100%" height="640" loading="lazy" style="border:0;max-width:720px"></iframe>`,
+    `<script>addEventListener("message",function(e){var d=e.data||{};if(e.origin!=="${origin}"||d.type!=="formpad:height"||typeof d.height!=="number")return;document.querySelectorAll("iframe[data-formpad]").forEach(function(f){if(f.contentWindow===e.source)f.style.height=d.height+"px"})})</script>`,
   ].join("\n");
 }
 

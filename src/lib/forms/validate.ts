@@ -132,17 +132,14 @@ export function buildAnswerSnapshots(
   for (const block of definition.blocks) {
     if (!isQuestion(block) || !(block.id in values)) continue;
     const value = values[block.id] ?? null;
-    let display: AnswerValue = value;
+    const snapshot: AnswerSnapshot = { blockId: block.id, label: displayLabel(block.label), type: block.type, value };
     if ("options" in block && value !== null) {
+      const ids = Array.isArray(value) ? value : [String(value)];
       const labelOf = (id: string) => block.options.find((option) => option.id === id)?.label ?? id;
-      display = Array.isArray(value) ? value.map(labelOf) : labelOf(String(value));
+      snapshot.optionIds = ids;
+      snapshot.value = Array.isArray(value) ? ids.map(labelOf) : labelOf(String(value));
     }
-    snapshots.push({
-      blockId: block.id,
-      label: displayLabel(block.label),
-      type: block.type,
-      value: display,
-    });
+    snapshots.push(snapshot);
   }
   return snapshots;
 }

@@ -105,4 +105,13 @@ describe("SaveQueue", () => {
     await vi.advanceTimersByTimeAsync(60_000);
     expect(saved).toEqual(["x"]);
   });
+
+  it("works again after a StrictMode style dispose and resume", async () => {
+    const { queue, saved } = setup();
+    queue.dispose();
+    queue.resume();
+    queue.change("after-remount");
+    await vi.advanceTimersByTimeAsync(150);
+    expect(saved).toEqual(["after-remount"]);
+  });
 });

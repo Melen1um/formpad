@@ -193,4 +193,6 @@ export type AnswerSnapshot = {
   label: string;
   type: QuestionBlock["type"];
   value: AnswerValue;
+  /** Choice questions: the chosen option ids, so counts survive renamed options. */
+  optionIds?: string[];
 };

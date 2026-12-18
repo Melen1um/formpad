@@ -57,8 +57,31 @@ export function moveBlock(definition: FormDefinition, from: number, to: number):
   return { ...definition, blocks: arrayMove(definition.blocks, from, to) };
 }
 
+/**
+ * Change a block's type. Conditions that compare against this question's options stop
+ * making sense when it stops (or starts) being a choice question, so they are removed.
+ */
 export function changeBlockType(definition: FormDefinition, id: string, type: BlockType): FormDefinition {
-  return mapBlock(definition, id, (block) => convertBlock(block, type));
+  const before = definition.blocks.find((block) => block.id === id);
+  const next = mapBlock(definition, id, (block) => convertBlock(block, type));
+  const after = next.blocks.find((block) => block.id === id);
+  if (!before || !after || (isChoice(before) && isChoice(after)) || (!isChoice(before) && !isChoice(after))) {
+    return next;
+  }
+  return {
+    ...next,
+    blocks: next.blocks.map((block) => {
+      if (!isQuestion(block) || block.logic?.blockId !== id) return block;
+      const copy = { ...block };
+      delete copy.logic;
+      return copy;
+    }),
+  };
+}
+
+/** Questions whose condition refers to `id`. */
+export function dependentsOf(definition: FormDefinition, id: string): string[] {
+  return definition.blocks.filter((block) => isQuestion(block) && block.logic?.blockId === id).map((block) => block.id);
 }
 
 export function addOption(

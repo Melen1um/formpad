@@ -26,13 +26,17 @@ import { BLOCK_META } from "@/lib/forms/blocks";
 import {
   changeBlockType,
   defaultCondition,
+  dependentsOf,
   duplicateBlock,
   moveBlock,
   removeBlock,
   setHelp,
   setLogic,
 } from "@/lib/forms/edits";
-import { QUESTION_TYPES, isQuestion, type Block, type BlockType } from "@/lib/forms/schema";
+import { CHOICE_TYPES, QUESTION_TYPES, isChoice, isQuestion, type Block, type BlockType } from "@/lib/forms/schema";
+import { toast } from "sonner";
+
+const CHOICE_SET = new Set<BlockType>(CHOICE_TYPES);
 import { BLOCK_ICON } from "./block-icons";
 import { focusKey, useRequestFocus } from "./focus";
 import { useWorkspace } from "./workspace";
@@ -67,7 +71,18 @@ export function BlockMenu({ block, index, total }: { block: Block; index: number
                 <MenuItem
                   key={type}
                   icon={<Icon icon={BLOCK_ICON[type]} />}
-                  onSelect={() => update((d) => changeBlockType(d, block.id, type))}
+                  onSelect={() => {
+                    const lost =
+                      isChoice(block) !== CHOICE_SET.has(type) ? dependentsOf(definition, block.id).length : 0;
+                    update((d) => changeBlockType(d, block.id, type));
+                    if (lost > 0) {
+                      toast(
+                        lost === 1
+                          ? "One condition used this question's options and was removed."
+                          : `${lost} conditions used this question's options and were removed.`,
+                      );
+                    }
+                  }}
                 >
                   {BLOCK_META[type].name}
                 </MenuItem>

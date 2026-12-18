@@ -5,7 +5,7 @@ import { useId } from "react";
 import { Icon } from "@/components/ui/icon";
 import { displayLabel } from "@/lib/forms/blocks";
 import { setLogic } from "@/lib/forms/edits";
-import { canBeConditionSource, needsValue } from "@/lib/forms/logic";
+import { allowedOperators, canBeConditionSource, needsValue } from "@/lib/forms/logic";
 import {
   RATING_MAX,
   isChoice,
@@ -20,23 +20,25 @@ import { useWorkspace } from "./workspace";
 const control =
   "h-8 max-w-full rounded-full border border-line-strong bg-paper px-3 text-[13px] text-ink outline-none focus-visible:border-accent";
 
+const OPERATOR_LABEL: Record<ConditionOperator, string> = {
+  equals: "is",
+  not_equals: "is not",
+  contains: "contains",
+  is_answered: "is answered",
+  is_not_answered: "is not answered",
+};
+const MULTI_LABEL: Partial<Record<ConditionOperator, string>> = {
+  equals: "includes",
+  not_equals: "does not include",
+  is_answered: "has an answer",
+  is_not_answered: "has no answer",
+};
+
 function operatorsFor(source: QuestionBlock): { value: ConditionOperator; label: string }[] {
-  if (source.type === "multi_choice") {
-    return [
-      { value: "equals", label: "includes" },
-      { value: "not_equals", label: "does not include" },
-      { value: "is_answered", label: "has an answer" },
-      { value: "is_not_answered", label: "has no answer" },
-    ];
-  }
-  const base: { value: ConditionOperator; label: string }[] = [
-    { value: "equals", label: "is" },
-    { value: "not_equals", label: "is not" },
-  ];
-  if (!isChoice(source) && source.type !== "number" && source.type !== "rating") {
-    base.push({ value: "contains", label: "contains" });
-  }
-  return [...base, { value: "is_answered", label: "is answered" }, { value: "is_not_answered", label: "is not answered" }];
+  return allowedOperators(source).map((value) => ({
+    value,
+    label: (source.type === "multi_choice" ? MULTI_LABEL[value] : undefined) ?? OPERATOR_LABEL[value],
+  }));
 }
 
 function firstValue(source: QuestionBlock): string {
@@ -178,6 +180,7 @@ function ValueControl({
       </>
     );
   }
+  const empty = value.trim() === "";
   return (
     <>
       {label}
@@ -187,9 +190,11 @@ function ValueControl({
         onChange={(event) => onChange(event.target.value)}
         inputMode={source.type === "number" ? "decimal" : undefined}
         type={source.type === "date" ? "date" : "text"}
-        placeholder="Value"
+        placeholder="Type a value"
         maxLength={200}
-        className={cn(control, "w-36 rounded-full")}
+        aria-invalid={empty || undefined}
+        title={empty ? "Type a value, or the question will never show" : undefined}
+        className={cn(control, "w-36 rounded-full", empty && "border-warning")}
       />
     </>
   );

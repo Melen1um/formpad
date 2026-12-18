@@ -11,7 +11,9 @@ export function safeNext(value: string | null | undefined, fallback = "/forms"):
   try {
     const url = new URL(value, PROBE);
     if (url.origin !== PROBE) return fallback;
-    return url.pathname + url.search + url.hash;
+    // Dot segments collapse during parsing ("/.//x" becomes "//x"): check the result too.
+    const out = url.pathname + url.search + url.hash;
+    return out.startsWith("//") ? fallback : out;
   } catch {
     return fallback;
   }

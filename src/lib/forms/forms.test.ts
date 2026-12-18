@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { cloneBlock, convertBlock, createBlock, filterBlockTypes, BLOCK_ORDER } from "./blocks";
 import { hasUnpublishedChanges, formStatus, stableStringify } from "./compare";
 import { csvCell, resultsToCsv, toCsv } from "./csv";
-import { computeVisibility, getPages, sanitizeLogic, evaluateCondition } from "./logic";
+import { computeVisibility, conditionProblems, getPages, sanitizeLogic, evaluateCondition } from "./logic";
 import { buildResultsTable, completionRate, summarize, type SubmissionRecord } from "./results";
 import { formDefinitionSchema, type Block, type FormDefinition, type QuestionBlock } from "./schema";
 import { validateAnswers, validateField, validateSubmission } from "./validate";
@@ -162,6 +162,26 @@ describe("logic", () => {
     expect(pages.map((page) => page.map((b) => b.id))).toEqual([["fruit"], ["why"]]);
   });
 
+  it("removes conditions whose comparison no longer fits the source", () => {
+    const rating = q({ id: "stars", type: "rating", label: "Stars", required: false });
+    const containsOnRating = def([rating, { ...why, logic: { blockId: "stars", operator: "contains", value: "abc" } }]);
+    expect(sanitizeLogic(containsOnRating).removed).toEqual(["why"]);
+    const badStar = def([rating, { ...why, logic: { blockId: "stars", operator: "equals", value: "9" } }]);
+    expect(sanitizeLogic(badStar).removed).toEqual(["why"]);
+  });
+
+  it("flags unfinished conditions for publishing", () => {
+    const num = q({ id: "n", type: "number", label: "N", required: false });
+    const text = q({ id: "t", type: "short_text", label: "T", required: false });
+    expect(conditionProblems(def([text, { ...why, logic: { blockId: "t", operator: "equals", value: " " } }]))).toEqual([
+      { blockId: "why", message: "needs a value to compare with" },
+    ]);
+    expect(conditionProblems(def([num, { ...why, logic: { blockId: "n", operator: "equals", value: "abc" } }]))).toEqual([
+      { blockId: "why", message: "needs a number to compare with" },
+    ]);
+    expect(conditionProblems(def([choice, why]))).toEqual([]);
+  });
+
   it("removes conditions that point below, to missing blocks or to deleted options", () => {
     const below = def([why, choice]);
     expect(sanitizeLogic(below).removed).toEqual(["why"]);
@@ -212,8 +232,8 @@ describe("validation", () => {
     expect(result).toEqual({
       ok: true,
       answers: [
-        { blockId: "fruit", label: "Favourite fruit", type: "single_choice", value: "Pear" },
-        { blockId: "tags", label: "Tags", type: "multi_choice", value: ["Beta"] },
+        { blockId: "fruit", label: "Favourite fruit", type: "single_choice", value: "Pear", optionIds: ["pear"] },
+        { blockId: "tags", label: "Tags", type: "multi_choice", value: ["Beta"], optionIds: ["b"] },
       ],
     });
   });
@@ -263,6 +283,21 @@ describe("results", () => {
       { label: "Removed options", count: 1 },
     ]);
     expect(tags?.answered).toBe(1);
+  });
+
+  it("counts by option id, so renamed options keep their answers", () => {
+    const renamed = def([{ ...choice, options: [{ id: "apple", label: "Green apple" }, { id: "pear", label: "Pear" }] }]);
+    const withIds: SubmissionRecord[] = [
+      {
+        id: "s3",
+        createdAt: new Date(),
+        answers: [{ blockId: "fruit", label: "Favourite fruit", type: "single_choice", value: "Apple", optionIds: ["apple"] }],
+      },
+    ];
+    expect(summarize(renamed, withIds)[0]?.counts).toEqual([
+      { label: "Green apple", count: 1 },
+      { label: "Pear", count: 0 },
+    ]);
   });
 
   it("writes safe CSV", () => {

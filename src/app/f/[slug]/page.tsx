@@ -47,7 +47,7 @@ export default async function PublicFormPage({ params, searchParams }: Props) {
   return (
     <PublicShell embedded={embedded}>
       <FormRenderer slug={form.slug} definition={form.definition} settings={form.settings} embedded={embedded} />
-      {embedded ? <EmbedResizer slug={form.slug} /> : null}
+      {embedded ? <EmbedResizer /> : null}
     </PublicShell>
   );
 }

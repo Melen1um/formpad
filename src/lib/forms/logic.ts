@@ -111,6 +111,14 @@ export function getPages(definition: FormDefinition): Block[][] {
   return pages;
 }
 
+/** Comparisons that make sense for each kind of source question. */
+export function allowedOperators(source: QuestionBlock): Condition["operator"][] {
+  if (isChoice(source) || source.type === "number" || source.type === "rating") {
+    return ["equals", "not_equals", "is_answered", "is_not_answered"];
+  }
+  return ["equals", "not_equals", "contains", "is_answered", "is_not_answered"];
+}
+
 export function needsValue(operator: Condition["operator"]): boolean {
   return operator === "equals" || operator === "not_equals" || operator === "contains";
 }
@@ -121,6 +129,25 @@ export function canBeConditionSource(definition: FormDefinition, index: number, 
   if (sourceIndex < 0 || sourceIndex >= index) return false;
   const source = definition.blocks[sourceIndex];
   return source !== undefined && isQuestion(source);
+}
+
+/**
+ * Conditions that are valid but unfinished, for example "is" with no value yet.
+ * They are allowed while editing and block publishing.
+ */
+export function conditionProblems(definition: FormDefinition): { blockId: string; message: string }[] {
+  const problems: { blockId: string; message: string }[] = [];
+  for (const block of definition.blocks) {
+    if (!isQuestion(block) || !block.logic || !needsValue(block.logic.operator)) continue;
+    const source = definition.blocks.find((b) => b.id === block.logic?.blockId);
+    if (!source || !isQuestion(source) || isChoice(source)) continue;
+    const value = (block.logic.value ?? "").trim();
+    if (!value) problems.push({ blockId: block.id, message: "needs a value to compare with" });
+    else if (source.type === "number" && !Number.isFinite(Number(value.replace(",", ".")))) {
+      problems.push({ blockId: block.id, message: "needs a number to compare with" });
+    }
+  }
+  return problems;
 }
 
 /**
@@ -137,10 +164,12 @@ export function sanitizeLogic(definition: FormDefinition): {
     if (!isQuestion(block) || !block.logic) return block;
     const logic = block.logic;
     let valid = canBeConditionSource(definition, index, logic.blockId);
-    if (valid) {
-      const source = definition.blocks.find((b) => b.id === logic.blockId);
-      if (source && isChoice(source) && needsValue(logic.operator)) {
-        valid = source.options.some((option) => option.id === logic.value);
+    const source = definition.blocks.find((b) => b.id === logic.blockId);
+    if (valid && source && isQuestion(source)) {
+      valid = allowedOperators(source).includes(logic.operator);
+      if (valid && needsValue(logic.operator)) {
+        if (isChoice(source)) valid = source.options.some((option) => option.id === logic.value);
+        else if (source.type === "rating") valid = /^[1-5]$/.test(logic.value ?? "");
       }
     }
     if (valid) return block;

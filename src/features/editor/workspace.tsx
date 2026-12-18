@@ -82,13 +82,13 @@ export function FormWorkspaceProvider({ init, children }: { init: WorkspaceInit;
 
   // Leaving the form inside the app (breadcrumb, back button) unmounts this provider:
   // send what is pending, then stop the timers.
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    queue.resume();
+    return () => {
       if (queue.isDirty) void queue.flush();
       queue.dispose();
-    },
-    [queue],
-  );
+    };
+  }, [queue]);
 
   const update = useCallback(
     (edit: (definition: FormDefinition) => FormDefinition) => {

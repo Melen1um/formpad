@@ -3,6 +3,7 @@ import { createBlock } from "./blocks";
 import {
   addOption,
   defaultCondition,
+  dependentsOf,
   setLogic,
   arrayMove,
   changeBlockType,
@@ -87,5 +88,13 @@ describe("edits", () => {
   it("defaults to the first option of a choice question above", () => {
     const def: FormDefinition = { ...base, blocks: [choice, text] };
     expect(defaultCondition(def, "t")).toEqual({ blockId: "c", operator: "equals", value: "o1" });
+  });
+
+  it("drops conditions on a question that stops being a choice question", () => {
+    const dependent = { id: "d", type: "short_text" as const, label: "Why", required: false, logic: { blockId: "c", operator: "equals" as const, value: "o1" } };
+    const def: FormDefinition = { ...base, blocks: [choice, dependent] };
+    expect(dependentsOf(def, "c")).toEqual(["d"]);
+    expect(changeBlockType(def, "c", "dropdown").blocks[1]).toHaveProperty("logic");
+    expect(changeBlockType(def, "c", "short_text").blocks[1]).not.toHaveProperty("logic");
   });
 });

@@ -200,7 +200,7 @@ const meetup: Example = {
           { id: "mt_d_vegan", label: "Vegan" },
           { id: "mt_d_gf", label: "Gluten free" },
         ],
-        logic: { blockId: "mt_sessions", operator: "contains", value: "mt_s_dinner" },
+        logic: { blockId: "mt_sessions", operator: "equals", value: "mt_s_dinner" },
       },
       { id: "mt_notes", type: "long_text", label: "Anything we should know?", required: false },
     ],

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cloneBlock, convertBlock, createBlock, BLOCK_ORDER } from "./blocks";
+import { cloneBlock, convertBlock, createBlock, filterBlockTypes, BLOCK_ORDER } from "./blocks";
 import { hasUnpublishedChanges, formStatus, stableStringify } from "./compare";
 import { csvCell, resultsToCsv, toCsv } from "./csv";
 import { computeVisibility, getPages, sanitizeLogic, evaluateCondition } from "./logic";
@@ -294,5 +294,16 @@ describe("compare", () => {
     expect(hasUnpublishedChanges({ ...draft, title: "New" }, draft)).toBe(true);
     expect(formStatus({ isPublished: false, isClosed: false })).toBe("draft");
     expect(formStatus({ isPublished: true, isClosed: true })).toBe("closed");
+  });
+});
+
+describe("block picker search", () => {
+  it("ranks names over keywords and ignores hints", () => {
+    expect(filterBlockTypes("check")[0]).toBe("multi_choice");
+    expect(filterBlockTypes("check")).not.toContain("email");
+    expect(filterBlockTypes("ema")[0]).toBe("email");
+    expect(filterBlockTypes("page")[0]).toBe("page_break");
+    expect(filterBlockTypes("rat")[0]).toBe("rating");
+    expect(filterBlockTypes("zzz")).toEqual([]);
   });
 });

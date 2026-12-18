@@ -17,7 +17,7 @@ Every task ends with `pnpm typecheck && pnpm lint && pnpm test` green and the "C
 
 ## Phase 1. Creator core
 
-- [ ] **T05 Dashboard.** `/forms`: list with status, responses, last edit; New form (creates and opens the editor); rename; duplicate; delete with confirmation; empty state for a new account.
+- [x] **T05 Dashboard.** `/forms`: list with status, responses, last edit; New form (creates and opens the editor); rename; duplicate; delete with confirmation; empty state for a new account.
   Check: all actions work and are owner scoped; another user gets 404 for a foreign form id.
 - [ ] **T06 Editor canvas.** `/forms/[id]` layout with tabs (Edit, Share, Results, Settings), title heading, block list, inline editing of labels, help text, placeholders, options; reducer for all edits.
   Check: every block type can be added (via `+`), edited and deleted.

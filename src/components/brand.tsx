@@ -11,14 +11,23 @@ export function LogoMark({ className }: { className?: string }) {
   );
 }
 
-export function Wordmark({ href = "/", className }: { href?: string; className?: string }) {
+export function Wordmark({
+  href = "/",
+  className,
+  compact = false,
+}: {
+  href?: string;
+  className?: string;
+  /** Hide the name on small screens, keep the mark. */
+  compact?: boolean;
+}) {
   return (
     <Link
       href={href}
       className={cn("inline-flex items-center gap-2 rounded-full font-display text-[17px] font-semibold tracking-[-0.01em] text-ink", className)}
     >
       <LogoMark />
-      Formpad
+      <span className={compact ? "max-sm:sr-only" : undefined}>Formpad</span>
     </Link>
   );
 }

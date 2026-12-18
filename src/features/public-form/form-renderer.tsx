@@ -172,8 +172,8 @@ export function FormRenderer({
           </div>
           <div className="mt-2 h-1 overflow-hidden rounded-full bg-line" aria-hidden="true">
             <div
-              className="h-full rounded-full bg-accent transition-[width] duration-300 ease-out"
-              style={{ width: `${((current + 1) / pages.length) * 100}%` }}
+              className="h-full origin-left rounded-full bg-accent transition-transform duration-300 ease-out"
+              style={{ transform: `scaleX(${(current + 1) / pages.length})` }}
             />
           </div>
         </div>

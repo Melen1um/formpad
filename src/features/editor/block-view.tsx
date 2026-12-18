@@ -219,7 +219,7 @@ function FieldPreview({ block, nextFocus }: { block: QuestionBlock; nextFocus: s
           }
           placeholder={DEFAULT_PLACEHOLDER[block.type]}
           aria-label="Placeholder text shown to respondents"
-          className="w-full bg-transparent text-[15px] text-muted outline-none placeholder:text-line-strong"
+          className="w-full bg-transparent text-[15px] text-muted outline-none placeholder:text-faint"
         />
       </div>
     );

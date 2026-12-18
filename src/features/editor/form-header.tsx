@@ -58,7 +58,9 @@ export function FormHeader() {
           {title}
         </span>
       </nav>
-      <StatusBadge status={status} className="hidden md:inline-flex" />
+      <span className="hidden md:inline-flex">
+        <StatusBadge status={status} />
+      </span>
       <SaveIndicator state={saveState} />
       <div className="ml-auto flex shrink-0 items-center gap-1.5">
         <Button variant="ghost" size="sm" onClick={onPreview} aria-label="Preview">

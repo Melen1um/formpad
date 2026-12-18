@@ -19,9 +19,9 @@ Every task ends with `pnpm typecheck && pnpm lint && pnpm test` green and the "C
 
 - [x] **T05 Dashboard.** `/forms`: list with status, responses, last edit; New form (creates and opens the editor); rename; duplicate; delete with confirmation; empty state for a new account.
   Check: all actions work and are owner scoped; another user gets 404 for a foreign form id.
-- [ ] **T06 Editor canvas.** `/forms/[id]` layout with tabs (Edit, Share, Results, Settings), title heading, block list, inline editing of labels, help text, placeholders, options; reducer for all edits.
+- [x] **T06 Editor canvas.** `/forms/[id]` layout with tabs (Edit, Share, Results, Settings), title heading, block list, inline editing of labels, help text, placeholders, options; reducer for all edits.
   Check: every block type can be added (via `+`), edited and deleted.
-- [ ] **T07 Slash menu and block actions.** `/` command menu (cmdk), keyboard insert, duplicate, delete, required toggle, change type where compatible, drag and drop and keyboard reorder (dnd-kit).
+- [x] **T07 Slash menu and block actions.** `/` command menu (cmdk), keyboard insert, duplicate, delete, required toggle, change type where compatible, drag and drop and keyboard reorder (dnd-kit).
   Check: US2 criteria for the menu and reorder.
 - [ ] **T08 Autosave.** Debounced single-flight save queue, status pill, retry with backoff, server-side validation of the definition.
   Check: rapid typing then reload loses nothing; offline shows "Not saved, retrying".

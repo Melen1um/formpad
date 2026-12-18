@@ -120,16 +120,39 @@ export const BLOCK_ORDER: BlockType[] = [
   "page_break",
 ];
 
+
+/** Block types matching a query, best matches first. Hints are not searched: too noisy. */
+export function filterBlockTypes(query: string): BlockType[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return BLOCK_ORDER;
+  const score = (type: BlockType): number | null => {
+    const meta = BLOCK_META[type];
+    const name = meta.name.toLowerCase();
+    const keywords = meta.keywords.map((k) => k.toLowerCase());
+    if (name.startsWith(q)) return 0;
+    if (name.split(" ").some((word) => word.startsWith(q))) return 1;
+    if (keywords.some((k) => k.startsWith(q))) return 2;
+    if (name.includes(q)) return 3;
+    if (keywords.some((k) => k.includes(q))) return 4;
+    return null;
+  };
+  return BLOCK_ORDER.map((type, order) => ({ type, order, score: score(type) }))
+    .filter((item): item is { type: BlockType; order: number; score: number } => item.score !== null)
+    .sort((a, b) => a.score - b.score || a.order - b.order)
+    .map((item) => item.type);
+}
+
 export const GROUP_LABEL: Record<BlockGroup, string> = {
   question: "Questions",
   choice: "Choices",
   layout: "Layout",
 };
 
+/** Two empty options; the editor shows "Option 1", "Option 2" as placeholders. */
 function defaultOptions(): ChoiceOption[] {
   return [
-    { id: newId(), label: "Option 1" },
-    { id: newId(), label: "Option 2" },
+    { id: newId(), label: "" },
+    { id: newId(), label: "" },
   ];
 }
 

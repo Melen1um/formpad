@@ -1,0 +1,134 @@
+"use client";
+
+import { faArrowUpRightFromSquare, faCheck, faCircleExclamation } from "@fortawesome/free-solid-svg-icons";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
+import { toast } from "sonner";
+import { StatusBadge } from "@/components/status-badge";
+import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
+import { cn } from "@/lib/cn";
+import { useWorkspace, type SaveState } from "./workspace";
+
+export function FormHeader() {
+  const { id, definition, status, hasChanges, saveState, publish, flush } = useWorkspace();
+  const router = useRouter();
+  const [publishing, setPublishing] = useState(false);
+  const title = definition.title.trim() || "Untitled form";
+
+  async function onPublish() {
+    setPublishing(true);
+    const firstTime = status === "draft";
+    const ok = await publish();
+    setPublishing(false);
+    if (!ok) return;
+    if (firstTime) {
+      toast("Your form is live. Share the link to collect responses.");
+      router.push(`/forms/${id}/share`);
+    } else {
+      toast("Changes published");
+    }
+  }
+
+  async function onPreview() {
+    // Open the tab synchronously so pop-up blockers allow it, then point it at the preview.
+    const tab = window.open("about:blank", "_blank");
+    await flush();
+    if (tab) tab.location.href = `/forms/${id}/preview`;
+    else router.push(`/forms/${id}/preview`);
+  }
+
+  const publishLabel =
+    status === "draft" ? "Publish" : hasChanges ? "Publish changes" : "Published";
+
+  return (
+    <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+      <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-sm">
+        <span className="hidden text-line-strong sm:inline" aria-hidden="true">
+          /
+        </span>
+        <Link href="/forms" className="hidden text-muted hover:text-ink sm:inline">
+          Forms
+        </Link>
+        <span className="hidden text-line-strong sm:inline" aria-hidden="true">
+          /
+        </span>
+        <span className="truncate font-medium text-ink" title={title}>
+          {title}
+        </span>
+      </nav>
+      <StatusBadge status={status} className="hidden md:inline-flex" />
+      <SaveIndicator state={saveState} />
+      <div className="ml-auto flex shrink-0 items-center gap-1.5">
+        <Button variant="ghost" size="sm" onClick={onPreview} aria-label="Preview">
+          <Icon icon={faArrowUpRightFromSquare} />
+          <span className="hidden sm:inline">Preview</span>
+        </Button>
+        <Button
+          variant={status === "draft" || hasChanges ? "accent" : "secondary"}
+          size="sm"
+          disabled={publishing || (status !== "draft" && !hasChanges)}
+          onClick={onPublish}
+        >
+          {publishing ? "Publishing..." : publishLabel}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function SaveIndicator({ state }: { state: SaveState }) {
+  const text =
+    state === "saved" ? "Saved" : state === "error" ? "Not saved, retrying" : "Saving...";
+  return (
+    <span
+      role="status"
+      aria-live="polite"
+      className={cn(
+        "hidden shrink-0 items-center gap-1.5 text-[13px] sm:inline-flex",
+        state === "error" ? "text-danger" : "text-faint",
+      )}
+    >
+      {state === "saved" ? <Icon icon={faCheck} /> : state === "error" ? <Icon icon={faCircleExclamation} /> : null}
+      {text}
+    </span>
+  );
+}
+
+const TABS = [
+  { slug: "edit", label: "Edit" },
+  { slug: "share", label: "Share" },
+  { slug: "results", label: "Results" },
+  { slug: "settings", label: "Settings" },
+] as const;
+
+export function FormTabs() {
+  const { id } = useWorkspace();
+  const pathname = usePathname();
+  return (
+    <nav aria-label="Form sections" className="border-b border-line bg-paper">
+      <ul className="flex gap-1 overflow-x-auto px-2 sm:px-4">
+        {TABS.map((tab) => {
+          const href = `/forms/${id}/${tab.slug}`;
+          const active = pathname.startsWith(href);
+          return (
+            <li key={tab.slug}>
+              <Link
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "relative inline-flex h-11 items-center px-3 text-sm font-medium transition-colors",
+                  "after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:transition-colors",
+                  active ? "text-ink after:bg-ink" : "text-muted after:bg-transparent hover:text-ink",
+                )}
+              >
+                {tab.label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}

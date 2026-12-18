@@ -1,0 +1,109 @@
+# Formpad
+
+Forms that feel like writing a document. A simplified Tally-style form builder, built as a working MVP.
+
+**Live:** LIVE_URL
+**Demo account:** `demo@formpad.app` / `DEMO_PASSWORD_HERE` (or press "Try the demo account" on the sign-in page). You can also create your own account in a few seconds.
+
+![The editor](public/shots/editor.png)
+
+## What it is
+
+Creating a form should take minutes, not a tour of settings panels. In Formpad a form is a page of text: you type a question and press Enter, or type `/` to pick a question type. You publish, share one link, and read the answers in one place.
+
+The respondent side is just as plain: no account, works on a phone, long forms split into steps, follow-up questions appear only when they apply.
+
+## Try it in two minutes
+
+1. Open the live link and press **Try the demo account**. Four example forms are waiting: two live, one closed, one draft.
+2. Open **How was your order?** and look at **Results**: a summary per question and every response in a table, with CSV export.
+3. Go back to **Your forms**, press **New form**, type a title, then a question and Enter. Type `Your role /drop` and Enter to add a dropdown. Press **Publish**.
+4. Open the link in a private window and answer it. The response appears in **Results**.
+
+## Features and why these
+
+| Built | Why |
+|---|---|
+| Document-style editor: inline editing, `/` menu, `+` insert, drag and keyboard reordering, autosave | This is the product. If writing a form does not feel fast, nothing else matters. |
+| 9 question types (short and long answer, email, number, date, rating, single choice, checkboxes, dropdown) plus heading, text and page break | Covers the large majority of real forms (feedback, registration, applications) without becoming a survey tool. |
+| Draft and published versions, "Publish changes", close and reopen | Editing a live form must never break it for people who are filling it in. |
+| Public form with steps, validation in the browser and again on the server, thank-you screen, bot honeypot | The respondent experience decides whether a form gets answers at all. |
+| Conditional logic ("show this question only if...") | What separates a form builder from a static HTML form; the most requested Tally feature. |
+| Results: views, responses, completion rate, summary per question, table with detail view, CSV and CSV for Excel | The creator's first question after sharing is "what did people say?". The Excel variant uses semicolons, because Excel in French or German locales opens comma files as one column. |
+| Embed snippet that sizes itself | Forms usually live on someone's site, not on ours. |
+| Email and password accounts, demo account | Forms belong to someone; the demo account shows a lived-in product in one click. |
+
+Not built on purpose: payments and plans (out of scope), file uploads, integrations, teams. See "What I would add next".
+
+## How it works
+
+```
+Browser
+  Creator app (/forms/...)   -> server actions ->  src/server  (session check, owner-scoped queries)
+  Public form (/f/[slug])    -> server action  ->        |
+  Auth (/api/auth/*)         -> Better Auth    ->        v
+                                                   PostgreSQL (Neon)
+  src/lib/forms: one pure module for block types, logic, validation, results and CSV,
+  used by the editor, the public form and the server alike.
+```
+
+- **One source of truth for form rules.** The same zod schemas and functions validate in the browser and on the server. The server never trusts the client: it reloads the published form, recomputes which questions are visible, validates every answer and stores a snapshot of each question's label, so results stay readable after edits.
+- **Owner scoping everywhere.** Every query for a form or a response filters by the signed-in owner; another user's form id answers 404 (covered by an end-to-end test).
+- **Autosave** sends one request at a time, retries network failures with backoff, stops and explains when retrying cannot help (deleted form, lost session), and flushes when you leave the editor.
+- **Publishing** saves first, then copies the stored draft to the published version in one locked transaction.
+
+Stack: Next.js 16 (App Router, server actions), React 19, TypeScript, Tailwind CSS 4, Radix primitives, dnd-kit, Drizzle ORM, PostgreSQL (Neon), Better Auth, zod, Vitest, Playwright. Hosted on Vercel (Frankfurt) with Neon (Frankfurt).
+
+## How it was built
+
+The code was written by an AI agent (Claude Code); my job was to set the direction, write and approve the spec, and review the results.
+
+1. **Spec first.** [`specs/`](specs) holds the constitution (rules), the spec (what and why, with acceptance criteria), the plan (how) and the task list. Every commit names its task.
+2. **Agent configuration.** [`CLAUDE.md`](CLAUDE.md) tells the agent what to read, the code rules and the definition of done.
+3. **Independent reviews.** After P0 and again at the end, a separate review agent with a fresh context read the code against the spec. The first review found an open redirect (`/\t/evil.com`), an autosave gap on in-app navigation and a publish race; all were fixed in one commit with tests.
+4. **Verification.** 65 unit tests for the form logic and autosave queue; Playwright end-to-end tests of the full journey in Chromium, WebKit and on an iPhone viewport; Lighthouse on mobile: performance 94-95, accessibility 100, best practices 100, layout shift 0.
+
+Session logs of the agent are in [`docs/agent-logs`](docs/agent-logs).
+
+## What I would add next
+
+In order of value for a real launch:
+
+1. **Email notification on new responses**, then webhooks and a Google Sheets sync. Creators should not have to check the dashboard.
+2. **Password reset and email verification** (needs an email provider; left out of the MVP on purpose).
+3. **Rate limiting and a captcha option on public forms.** Today there is a honeypot; sign-in already has database-backed rate limiting.
+4. **File upload question**, then **templates** to start from a filled form.
+5. **Drop-off analytics**: where respondents stop in multi-step forms, using partial submissions.
+6. **Themes and custom domains**, then **team workspaces** with roles.
+
+## Run locally
+
+Requirements: Node 22, pnpm, PostgreSQL 16.
+
+```bash
+cp .env.example .env          # fill in DATABASE_URL, BETTER_AUTH_SECRET, DEMO_PASSWORD
+createdb formpad_dev
+pnpm install
+pnpm db:migrate
+pnpm db:seed                  # demo account with example forms
+pnpm dev
+```
+
+Checks:
+
+```bash
+pnpm typecheck && pnpm lint && pnpm test
+createdb formpad_test && pnpm test:e2e   # production build on port 3100, separate database
+```
+
+## Project layout
+
+```
+specs/                 constitution, spec, plan, tasks
+src/lib/forms/         pure domain logic + unit tests
+src/server/            database schema, auth, owner-scoped data access, server actions
+src/features/          editor, public form, results, share, settings, dashboard
+src/app/               routes
+e2e/                   Playwright tests
+scripts/               migrate, seed, screenshots
+```

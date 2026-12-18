@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AppHeader } from "@/components/app-header";
+import { DemoNotice } from "@/features/dashboard/demo-notice";
 import { FormList } from "@/features/dashboard/form-list";
 import { NewFormButton } from "@/features/dashboard/new-form-button";
 import { formStatus } from "@/lib/forms/compare";
@@ -26,6 +27,7 @@ export default async function FormsPage() {
     <>
       <AppHeader user={user} />
       <main className="mx-auto w-full max-w-[880px] px-4 pt-10 pb-20 sm:px-8">
+        {user.email === process.env.DEMO_EMAIL ? <DemoNotice /> : null}
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-[32px] font-semibold">Your forms</h1>

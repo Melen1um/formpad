@@ -19,9 +19,10 @@ const nextConfig: NextConfig = {
     ];
     return [
       {
-        // Public forms may be embedded on other sites.
+        // Public forms may be embedded anywhere, including a local HTML file, so no
+        // frame-ancestors here: "frame-ancestors *" would block file:// pages.
         source: "/f/:path*",
-        headers: [...base, { key: "Content-Security-Policy", value: "frame-ancestors *" }],
+        headers: base,
       },
       {
         // Everything else must not be framed.

@@ -1,4 +1,7 @@
-export type SaveState = "saved" | "pending" | "saving" | "error";
+export type SaveState = "saved" | "pending" | "saving" | "error" | "failed";
+
+/** "retry" for network trouble; "fatal" when retrying cannot help (form deleted, signed out). */
+export type SaveOutcome = "ok" | "retry" | { fatal: string };
 
 type Options = { debounceMs: number; minBackoffMs: number; maxBackoffMs: number };
 const DEFAULTS: Options = { debounceMs: 600, minBackoffMs: 2000, maxBackoffMs: 30_000 };
@@ -14,11 +17,13 @@ export class SaveQueue<T> {
   private timer: ReturnType<typeof setTimeout> | null = null;
   private backoff: number;
   private readonly options: Options;
+  private disposed = false;
+  private fatal = false;
 
   constructor(
     initial: T,
-    private readonly save: (value: T) => Promise<boolean>,
-    private readonly onState: (state: SaveState) => void,
+    private readonly save: (value: T) => Promise<SaveOutcome>,
+    private readonly onState: (state: SaveState, message?: string) => void,
     options: Partial<Options> = {},
   ) {
     this.latest = initial;
@@ -37,14 +42,16 @@ export class SaveQueue<T> {
 
   change(value: T): void {
     this.latest = value;
+    if (this.fatal) return;
     if (!this.inFlight) this.onState("pending");
     this.schedule(this.options.debounceMs);
   }
 
-  /** Record a value that was stored by another request (publishing). */
-  markSaved(value: T): void {
+  /** Adopt a value the server already stored (publishing normalises the draft). */
+  reset(value: T): void {
+    this.latest = value;
     this.saved = value;
-    if (!this.isDirty && !this.inFlight) this.onState("saved");
+    if (!this.inFlight) this.onState("saved");
   }
 
   /** Wait for a running save without starting a new one. */
@@ -59,12 +66,15 @@ export class SaveQueue<T> {
     return this.run();
   }
 
+  /** No more timers after this; a save already running still finishes. */
   dispose(): void {
+    this.disposed = true;
     this.clearTimer();
   }
 
   private schedule(ms: number) {
     this.clearTimer();
+    if (this.disposed) return;
     this.timer = setTimeout(() => void this.run(), ms);
   }
 
@@ -75,6 +85,7 @@ export class SaveQueue<T> {
 
   private run(): Promise<boolean> {
     if (this.inFlight) return this.inFlight;
+    if (this.fatal) return Promise.resolve(false);
     if (!this.isDirty) {
       this.onState("saved");
       return Promise.resolve(true);
@@ -82,10 +93,16 @@ export class SaveQueue<T> {
     const snapshot = this.latest;
     this.onState("saving");
     const attempt = this.save(snapshot)
-      .catch(() => false)
-      .then((ok) => {
+      .catch((): SaveOutcome => "retry")
+      .then((outcome) => {
         this.inFlight = null;
-        if (!ok) {
+        if (typeof outcome === "object") {
+          this.fatal = true;
+          this.clearTimer();
+          this.onState("failed", outcome.fatal);
+          return false;
+        }
+        if (outcome === "retry") {
           this.onState("error");
           const wait = this.backoff;
           this.backoff = Math.min(this.backoff * 2, this.options.maxBackoffMs);

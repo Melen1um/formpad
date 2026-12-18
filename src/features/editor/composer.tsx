@@ -5,6 +5,7 @@ import type { BlockType } from "@/lib/forms/schema";
 import { BlockPicker, filterBlockTypes, pickerKeyDown } from "./block-picker";
 import { useRequestFocus } from "./focus";
 import { buildBlock, insertAt } from "./insert-block";
+import { findCommand } from "./command";
 import { useWorkspace } from "./workspace";
 
 /**
@@ -17,9 +18,10 @@ export function Composer() {
   const listId = useId();
   const [text, setText] = useState("");
   const [active, setActive] = useState(0);
+  const [dismissed, setDismissed] = useState<number | null>(null);
 
-  const slash = text.lastIndexOf("/");
-  const open = slash >= 0;
+  const slash = findCommand(text);
+  const open = slash >= 0 && slash !== dismissed;
   const prefix = open ? text.slice(0, slash) : text;
   const query = open ? text.slice(slash + 1) : "";
   const types = useMemo(() => (open ? filterBlockTypes(query) : []), [open, query]);
@@ -29,6 +31,7 @@ export function Composer() {
     update((definition) => insertAt(definition, definition.blocks.length, block));
     setText("");
     setActive(0);
+    setDismissed(null);
     // With a label typed, stay here for the next question, unless options come next.
     requestFocus(label.trim() && !focus.startsWith("option") ? "composer" : focus);
   }
@@ -43,7 +46,7 @@ export function Composer() {
           setActive(0);
         }}
         onKeyDown={(event) => {
-          if (open) {
+          if (open && types.length > 0) {
             pickerKeyDown(event, {
               count: types.length,
               active,
@@ -52,8 +55,13 @@ export function Composer() {
                 const type = types[index];
                 if (type) add(type, prefix);
               },
-              onClose: () => setText(prefix),
+              onClose: () => setDismissed(slash),
             });
+            return;
+          }
+          if (event.key === "Escape" && open) {
+            event.preventDefault();
+            setDismissed(slash);
             return;
           }
           if (event.key === "Enter" && text.trim()) {
@@ -89,7 +97,7 @@ export function Composer() {
         </div>
       ) : (
         <p className="mt-1 text-[13px] text-faint">
-          Enter adds a short answer question. <span className="hidden sm:inline">/ shows every block type.</span>
+          Enter adds a short answer question. <span className="hidden sm:inline">Type / for every block type.</span>
         </p>
       )}
     </div>

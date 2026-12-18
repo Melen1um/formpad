@@ -1,9 +1,8 @@
-import { faDownload } from "@fortawesome/free-solid-svg-icons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { buttonClass } from "@/components/ui/button";
-import { Icon } from "@/components/ui/icon";
+import { ExportMenu } from "@/features/results/export-menu";
 import { ResponsesTable } from "@/features/results/responses-table";
 import { Stats } from "@/features/results/stats";
 import { buildResultsTable, completionRate } from "@/lib/forms/results";
@@ -44,10 +43,7 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
       <div className="mt-8 mb-4 flex flex-wrap items-end justify-between gap-3">
         <h1 className="text-[24px] font-semibold">Responses</h1>
         {submissions.length > 0 ? (
-          <a href={`/forms/${id}/results/export`} className={buttonClass({ size: "md" })} download>
-            <Icon icon={faDownload} />
-            Export CSV
-          </a>
+          <ExportMenu formId={id} />
         ) : null}
       </div>
 

@@ -10,7 +10,8 @@ export function buildBlock(type: BlockType, text: string): { block: Block; focus
   if ("label" in block) block.label = value;
   if ("text" in block) block.text = value;
   let focus = "label" in block ? focusKey("label", block.id) : focusKey("text", block.id);
-  if (isChoice(block) && value) focus = focusKey("option", block.id, block.options[0]!.id);
+  const firstOption = isChoice(block) ? block.options[0] : undefined;
+  if (firstOption && value) focus = focusKey("option", block.id, firstOption.id);
   if (block.type === "page_break") focus = "composer";
   return { block, focus };
 }

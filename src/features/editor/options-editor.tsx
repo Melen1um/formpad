@@ -120,7 +120,7 @@ function OptionRow({
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={cn(
-        "group/option relative flex items-center gap-2 rounded-[var(--radius-control)] border border-line bg-paper py-1 pr-1 pl-1",
+        "group/option relative flex items-center gap-2 rounded-[var(--radius-control)] border border-line bg-paper py-1 pr-1 pl-1 focus-within:border-accent",
         isDragging && "z-10 shadow-[var(--shadow-lift)]",
       )}
     >

@@ -33,6 +33,7 @@ export function FormRenderer({
   const [formError, setFormError] = useState<string | null>(null);
   const [honeypot, setHoneypot] = useState("");
   const topRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
 
   // Count one view per browser session.
   useEffect(() => {
@@ -74,7 +75,12 @@ export function FormRenderer({
 
   function goTo(next: number) {
     setStep(next);
-    requestAnimationFrame(() => topRef.current?.scrollIntoView({ block: "start", behavior: "smooth" }));
+    setErrors({});
+    // Move focus to the top so keyboard and screen reader users start the new step there.
+    requestAnimationFrame(() => {
+      topRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+      titleRef.current?.focus({ preventScroll: true });
+    });
   }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -115,8 +121,8 @@ export function FormRenderer({
       return;
     }
     setStatus("filling");
+    setFormError(result.error);
     if (result.fieldErrors && Object.keys(result.fieldErrors).length > 0) showServerErrors(result.fieldErrors);
-    else setFormError(result.error);
   }
 
   function showServerErrors(fieldErrors: Record<string, string>) {
@@ -159,18 +165,28 @@ export function FormRenderer({
 
   return (
     <div ref={topRef} className="scroll-mt-6">
-      <h1 className={cn("font-semibold", embedded ? "text-[26px]" : "text-[30px] sm:text-[38px]")}>
+      <h1
+        ref={titleRef}
+        tabIndex={-1}
+        className={cn("font-semibold outline-none", embedded ? "text-[26px]" : "text-[30px] sm:text-[38px]")}
+      >
         {definition.title.trim() || "Untitled form"}
       </h1>
 
       {pages.length > 1 ? (
-        <div className="mt-6" aria-label={`Step ${current + 1} of ${pages.length}`}>
-          <div className="flex items-center justify-between text-[13px] text-muted">
-            <span>
-              Step {current + 1} of {pages.length}
-            </span>
-          </div>
-          <div className="mt-2 h-1 overflow-hidden rounded-full bg-line" aria-hidden="true">
+        <div className="mt-6">
+          <p className="text-[13px] text-muted" aria-live="polite">
+            Step {current + 1} of {pages.length}
+          </p>
+          <div
+            role="progressbar"
+            aria-label="Progress"
+            aria-valuemin={1}
+            aria-valuemax={pages.length}
+            aria-valuenow={current + 1}
+            aria-valuetext={`Step ${current + 1} of ${pages.length}`}
+            className="mt-2 h-1 overflow-hidden rounded-full bg-line"
+          >
             <div
               className="h-full origin-left rounded-full bg-accent transition-transform duration-300 ease-out"
               style={{ transform: `scaleX(${(current + 1) / pages.length})` }}

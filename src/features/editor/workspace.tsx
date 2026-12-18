@@ -7,10 +7,9 @@ import { hasUnpublishedChanges, formStatus, type FormStatus } from "@/lib/forms/
 import { sanitizeLogic } from "@/lib/forms/logic";
 import type { FormDefinition, FormSettings } from "@/lib/forms/schema";
 import { publishFormAction, saveDraftAction, setClosedAction } from "@/server/actions/forms";
-import { SaveQueue, type SaveState } from "./save-queue";
+import { SaveQueue, type SaveOutcome, type SaveState } from "./save-queue";
 
 export type { SaveState };
-
 
 type WorkspaceInit = {
   id: string;
@@ -31,9 +30,11 @@ type Workspace = {
   status: FormStatus;
   hasChanges: boolean;
   saveState: SaveState;
+  /** Why saving stopped, when it stopped for good. */
+  saveError: string | null;
   /** Apply an edit to the latest definition. Logic that can no longer work is removed. */
   update: (edit: (definition: FormDefinition) => FormDefinition) => void;
-  /** Resolves once every pending change is stored. */
+  /** Resolves true once every pending change is stored. */
   flush: () => Promise<boolean>;
   publish: () => Promise<boolean>;
   setClosed: (closed: boolean) => Promise<boolean>;
@@ -48,6 +49,8 @@ export function useWorkspace(): Workspace {
   return value;
 }
 
+const OFFLINE = "Could not reach the server. Check your connection.";
+
 export function FormWorkspaceProvider({ init, children }: { init: WorkspaceInit; children: ReactNode }) {
   const router = useRouter();
   const [definition, setDefinition] = useState(init.draft);
@@ -55,16 +58,37 @@ export function FormWorkspaceProvider({ init, children }: { init: WorkspaceInit;
   const [isClosed, setIsClosedState] = useState(init.isClosed);
   const [settings, setSettings] = useState(init.settings);
   const [saveState, setSaveState] = useState<SaveState>("saved");
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const [queue] = useState(
     () =>
       new SaveQueue<FormDefinition>(
         init.draft,
-        (value) => saveDraftAction(init.id, value).then((result) => result.ok),
-        setSaveState,
+        async (value): Promise<SaveOutcome> => {
+          const result = await saveDraftAction(init.id, value);
+          if (result.ok) return "ok";
+          // Retrying cannot fix a deleted form, bad content or a lost session.
+          return result.code ? { fatal: result.error } : "retry";
+        },
+        (state, message) => {
+          setSaveState(state);
+          if (state === "failed" && message) {
+            setSaveError(message);
+            toast.error(message, { duration: Infinity });
+          }
+        },
       ),
   );
-  useEffect(() => () => queue.dispose(), [queue]);
+
+  // Leaving the form inside the app (breadcrumb, back button) unmounts this provider:
+  // send what is pending, then stop the timers.
+  useEffect(
+    () => () => {
+      if (queue.isDirty) void queue.flush();
+      queue.dispose();
+    },
+    [queue],
+  );
 
   const update = useCallback(
     (edit: (definition: FormDefinition) => FormDefinition) => {
@@ -87,28 +111,30 @@ export function FormWorkspaceProvider({ init, children }: { init: WorkspaceInit;
   const flush = useCallback(() => queue.flush(), [queue]);
 
   const publish = useCallback(async () => {
-    // Let a running save finish first so it cannot overwrite the published draft.
-    await queue.idle();
-    const snapshot = queue.current;
-    const result = await publishFormAction(init.id, snapshot).catch(() => ({
-      ok: false as const,
-      error: "Could not reach the server. Check your connection.",
-    }));
-    if (!result.ok) {
-      toast.error(result.error);
-      if (queue.isDirty) void queue.flush();
+    // The server publishes the stored draft, so everything must be stored first.
+    if (!(await queue.flush())) {
+      toast.error("Your latest edits are not saved yet, so nothing was published. Try again in a moment.");
       return false;
     }
-    queue.markSaved(snapshot);
-    setPublished(snapshot);
-    if (queue.isDirty) void queue.flush();
+    const snapshot = queue.current;
+    const result = await publishFormAction(init.id).catch(() => ({ ok: false as const, error: OFFLINE }));
+    if (!result.ok) {
+      toast.error(result.error);
+      return false;
+    }
+    setPublished(result.published);
+    // Publishing fills empty option labels; adopt that version unless the user kept typing.
+    if (queue.current === snapshot) {
+      setDefinition(result.published);
+      queue.reset(result.published);
+    }
     router.refresh();
     return true;
   }, [init.id, queue, router]);
 
   const setClosed = useCallback(
     async (closed: boolean) => {
-      const result = await setClosedAction(init.id, closed);
+      const result = await setClosedAction(init.id, closed).catch(() => ({ ok: false as const, error: OFFLINE }));
       if (!result.ok) {
         toast.error(result.error);
         return false;
@@ -120,7 +146,7 @@ export function FormWorkspaceProvider({ init, children }: { init: WorkspaceInit;
     [init.id, router],
   );
 
-  // Warn before leaving with unsaved changes.
+  // Warn before leaving the site with unsaved changes.
   useEffect(() => {
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
       if (queue.isDirty) event.preventDefault();
@@ -149,13 +175,14 @@ export function FormWorkspaceProvider({ init, children }: { init: WorkspaceInit;
       status: formStatus({ isPublished: published !== null, isClosed }),
       hasChanges: hasUnpublishedChanges(definition, published),
       saveState,
+      saveError,
       update,
       flush,
       publish,
       setClosed,
       setSettings,
     }),
-    [init.id, init.slug, definition, published, isClosed, settings, saveState, update, flush, publish, setClosed],
+    [init.id, init.slug, definition, published, isClosed, settings, saveState, saveError, update, flush, publish, setClosed],
   );
 
   return <WorkspaceContext value={value}>{children}</WorkspaceContext>;

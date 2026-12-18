@@ -32,6 +32,8 @@ export async function listForms(ownerId: string): Promise<FormListItem[]> {
   const responses = db
     .select({ formId: submissions.formId, total: count().as("total") })
     .from(submissions)
+    .innerJoin(forms, eq(forms.id, submissions.formId))
+    .where(eq(forms.ownerId, ownerId))
     .groupBy(submissions.formId)
     .as("responses");
   const rows = await db
@@ -134,18 +136,36 @@ export async function saveDraft(
   return row?.updatedAt ?? null;
 }
 
-export async function publishForm(
+/**
+ * Make the stored draft live. The draft is read and written in one transaction with a row
+ * lock, so an autosave cannot slip in between. `prepare` validates and normalises it.
+ */
+export async function publishDraft(
   ownerId: string,
   formId: string,
-  definition: FormDefinition,
-): Promise<boolean> {
-  if (!isUuid(formId)) return false;
-  const result = await db
-    .update(forms)
-    .set({ draft: definition, title: definition.title, published: definition, publishedAt: new Date() })
-    .where(and(eq(forms.id, formId), eq(forms.ownerId, ownerId)))
-    .returning({ id: forms.id });
-  return result.length > 0;
+  prepare: (draft: FormDefinition) => { definition: FormDefinition } | { error: string },
+): Promise<{ definition: FormDefinition } | { error: string } | null> {
+  if (!isUuid(formId)) return null;
+  return db.transaction(async (tx) => {
+    const [row] = await tx
+      .select({ draft: forms.draft })
+      .from(forms)
+      .where(and(eq(forms.id, formId), eq(forms.ownerId, ownerId)))
+      .for("update");
+    if (!row) return null;
+    const prepared = prepare(row.draft);
+    if ("error" in prepared) return prepared;
+    await tx
+      .update(forms)
+      .set({
+        draft: prepared.definition,
+        title: prepared.definition.title,
+        published: prepared.definition,
+        publishedAt: new Date(),
+      })
+      .where(eq(forms.id, formId));
+    return prepared;
+  });
 }
 
 export async function setClosed(ownerId: string, formId: string, closed: boolean): Promise<boolean> {

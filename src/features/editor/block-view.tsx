@@ -28,6 +28,9 @@ import { useWorkspace } from "./workspace";
 
 type Props = {
   block: Block;
+  /** The block the user last worked in; its toolbar stays visible while its menu is open. */
+  active: boolean;
+  onActivate: (id: string) => void;
   index: number;
   total: number;
   nextFocus: string;
@@ -38,7 +41,16 @@ type Props = {
 const gutterButton =
   "flex size-7 items-center justify-center rounded-md text-[12px] text-faint hover:bg-hover hover:text-ink";
 
-export const BlockView = memo(function BlockView({ block, index, total, nextFocus, previousFocus, pageNumber }: Props) {
+export const BlockView = memo(function BlockView({
+  block,
+  active,
+  onActivate,
+  index,
+  total,
+  nextFocus,
+  previousFocus,
+  pageNumber,
+}: Props) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
     useSortable({ id: block.id });
 
@@ -47,6 +59,8 @@ export const BlockView = memo(function BlockView({ block, index, total, nextFocu
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       data-block={block.id}
+      onFocusCapture={() => onActivate(block.id)}
+      onPointerDown={() => onActivate(block.id)}
       className={cn(
         "group/block relative -mx-3 rounded-[14px] px-3 py-3 transition-colors",
         "focus-within:bg-canvas/60 hover:bg-canvas/40",
@@ -76,21 +90,23 @@ export const BlockView = memo(function BlockView({ block, index, total, nextFocu
         <ContentEditor block={block} nextFocus={nextFocus} previousFocus={previousFocus} />
       )}
 
-      <Toolbar block={block} index={index} total={total} />
+      <Toolbar block={block} index={index} total={total} active={active} />
     </div>
   );
 });
 
-function Toolbar({ block, index, total }: { block: Block; index: number; total: number }) {
+function Toolbar({ block, index, total, active }: { block: Block; index: number; total: number; active: boolean }) {
   const { update } = useWorkspace();
   const switchId = useId();
   return (
     <div
       className={cn(
         "flex items-center justify-end gap-2",
-        // Always reachable on touch screens; on desktop it appears with hover or focus.
-        "mt-2 md:absolute md:top-2.5 md:right-2 md:mt-0 md:opacity-0 md:group-focus-within/block:opacity-100 md:group-hover/block:opacity-100",
-        "max-md:hidden max-md:group-focus-within/block:flex",
+        // Phones: shown under the active block. Desktop: appears with hover, focus or activity.
+        "mt-2 md:absolute md:top-2.5 md:right-2 md:mt-0",
+        active
+          ? "md:opacity-100"
+          : "max-md:hidden md:opacity-0 md:group-focus-within/block:opacity-100 md:group-hover/block:opacity-100",
       )}
     >
       {isQuestion(block) ? (
@@ -141,7 +157,8 @@ function QuestionEditor({
   function onLabelKey(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
-      if (isChoice(block)) requestFocus(focusKey("option", block.id, block.options[0]!.id));
+      const firstOption = isChoice(block) ? block.options[0] : undefined;
+      if (firstOption) requestFocus(focusKey("option", block.id, firstOption.id));
       else nav.next();
     } else if (event.key === "ArrowUp" && event.currentTarget.selectionStart === 0) {
       if (previousFocus) {
@@ -153,22 +170,27 @@ function QuestionEditor({
 
   return (
     <div className="md:pr-40">
-      <div className="flex items-start gap-1">
+      <div className="relative">
+        {/* Invisible copy of the label puts the required mark right after the last word. */}
+        {block.required ? (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 text-[17px] leading-snug font-semibold break-words whitespace-pre-wrap text-transparent"
+          >
+            {block.label || `${BLOCK_META[block.type].name} question`}
+            <span className="text-accent"> *</span>
+          </div>
+        ) : null}
         <AutoTextarea
           data-focus={focusKey("label", block.id)}
           value={block.label}
           onChange={(event) => setField({ label: event.target.value.replace(/\n/g, " ") })}
           onKeyDown={onLabelKey}
           placeholder={`${BLOCK_META[block.type].name} question`}
-          aria-label="Question"
+          aria-label={block.required ? "Question (required)" : "Question"}
           maxLength={LIMITS.label}
-          className="text-[17px] leading-snug font-semibold text-ink"
+          className="relative pr-4 text-[17px] leading-snug font-semibold text-ink"
         />
-        {block.required ? (
-          <span className="pt-0.5 text-[17px] leading-snug font-semibold text-accent" title="Required" aria-label="Required">
-            *
-          </span>
-        ) : null}
       </div>
       {block.help !== undefined ? (
         <AutoTextarea
@@ -204,7 +226,7 @@ function FieldPreview({ block, nextFocus }: { block: QuestionBlock; nextFocus: s
     return (
       <div
         className={cn(
-          "mt-3 flex max-w-[460px] rounded-[var(--radius-control)] border border-line bg-paper px-3.5",
+          "mt-3 flex max-w-[460px] rounded-[var(--radius-control)] border border-line bg-paper px-3.5 focus-within:border-accent",
           block.type === "long_text" ? "h-24 items-start pt-2.5" : "h-11 items-center",
         )}
       >

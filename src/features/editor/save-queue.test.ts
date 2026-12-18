@@ -1,15 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { SaveQueue, type SaveState } from "./save-queue";
+import { SaveQueue, type SaveOutcome, type SaveState } from "./save-queue";
 
 function setup(results: boolean[] = []) {
   const saved: string[] = [];
   const states: SaveState[] = [];
   let release: (() => void) | null = null;
   let gate = false;
-  const save = vi.fn(async (value: string) => {
+  const save = vi.fn(async (value: string): Promise<SaveOutcome> => {
     if (gate) await new Promise<void>((resolve) => (release = resolve));
     saved.push(value);
-    return results.length ? (results.shift() as boolean) : true;
+    const ok = results.length ? (results.shift() as boolean) : true;
+    return ok ? "ok" : "retry";
   });
   const queue = new SaveQueue<string>("v0", save, (s) => states.push(s), { debounceMs: 100, minBackoffMs: 1000 });
   return {
@@ -74,11 +75,34 @@ describe("SaveQueue", () => {
     queue.dispose();
   });
 
-  it("does nothing when values were saved elsewhere", async () => {
+  it("does nothing when the value was stored elsewhere", async () => {
     const { queue, save } = setup();
     queue.change("p");
-    queue.markSaved("p");
+    queue.reset("p");
     expect(await queue.flush()).toBe(true);
     expect(save).not.toHaveBeenCalled();
+  });
+
+  it("stops on a fatal error and reports the message", async () => {
+    const states: [SaveState, string | undefined][] = [];
+    const save = vi.fn(async (): Promise<SaveOutcome> => ({ fatal: "This form no longer exists." }));
+    const queue = new SaveQueue<string>("a", save, (s, m) => states.push([s, m]), { debounceMs: 100 });
+    queue.change("b");
+    await vi.advanceTimersByTimeAsync(150);
+    expect(states.at(-1)).toEqual(["failed", "This form no longer exists."]);
+    queue.change("c");
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(save).toHaveBeenCalledTimes(1);
+  });
+
+  it("schedules nothing after dispose but lets a flush finish", async () => {
+    const { queue, saved } = setup([false]);
+    queue.change("x");
+    queue.dispose();
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(saved).toEqual([]);
+    await queue.flush();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(saved).toEqual(["x"]);
   });
 });

@@ -2,6 +2,7 @@
 
 import { Dialog as D } from "radix-ui";
 import { useState, type ReactNode } from "react";
+import { toast } from "sonner";
 import { Button } from "./button";
 
 export function DialogShell({
@@ -68,6 +69,8 @@ export function ConfirmDialog({
             try {
               await onConfirm();
               onOpenChange(false);
+            } catch {
+              toast.error("Could not reach the server. Check your connection and try again.");
             } finally {
               setBusy(false);
             }

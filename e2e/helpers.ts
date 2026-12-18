@@ -17,7 +17,8 @@ export async function signUp(page: Page, name: string, email: string, password =
 export async function addBlock(page: Page, text: string, typeQuery?: string) {
   const composer = page.getByRole("combobox", { name: "Add a block" });
   await composer.click();
-  await composer.fill(typeQuery ? `${text}/${typeQuery}` : text);
+  // A command needs a space before the slash: "Work email /email".
+  await composer.fill(typeQuery ? `${text ? `${text} ` : ""}/${typeQuery}` : text);
   if (typeQuery) await expect(page.getByRole("listbox", { name: "Block types" })).toBeVisible();
   await composer.press("Enter");
 }

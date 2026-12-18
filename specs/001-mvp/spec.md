@@ -60,7 +60,7 @@ Payments, subscriptions, pricing plans (out of scope).
 - Given I am on the landing page, when I sign up with a valid name, email and password (8+ chars), then I land on an empty dashboard that invites me to create my first form.
 - Given an existing account, when I sign in with a wrong password, then I see one generic error and stay on the form.
 - Given I am signed out, when I open any `/forms` URL, then I am redirected to sign in and returned there afterwards.
-- On the sign-in page, "Use demo account" fills in the demo credentials.
+- On the sign-in and sign-up pages, "Try the demo account" signs in to the shared demo account in one click (changed from "fills in the credentials" during the P0 review: one click is what a visitor needs).
 
 **US2. Create and edit a form**
 - When I click "New form", a form is created and the editor opens with the title focused.
@@ -84,7 +84,7 @@ Payments, subscriptions, pricing plans (out of scope).
 **US5. Results**
 - The results page shows views, submissions, completion rate and a table with one column per question.
 - Answers to questions that were later removed are still shown (in columns marked as removed).
-- CSV export downloads a UTF-8 file that opens correctly in Excel and Google Sheets, with the same columns as the table.
+- CSV export downloads a UTF-8 file that opens correctly in Google Sheets and Excel, with the same columns as the table. Two variants: comma separated, and "CSV for Excel" with semicolons for Excel in locales such as French or German, which open comma files as one column.
 - Only the owner can see a form's results; another signed-in user gets a 404.
 
 **US6. Conditional logic (P1)**

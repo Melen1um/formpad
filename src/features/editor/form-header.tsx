@@ -1,6 +1,11 @@
 "use client";
 
-import { faArrowUpRightFromSquare, faCheck, faCircleExclamation } from "@fortawesome/free-solid-svg-icons";
+import {
+  faArrowUpRightFromSquare,
+  faCheck,
+  faCircleExclamation,
+  faCircleNotch,
+} from "@fortawesome/free-solid-svg-icons";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -12,7 +17,7 @@ import { cn } from "@/lib/cn";
 import { useWorkspace, type SaveState } from "./workspace";
 
 export function FormHeader() {
-  const { id, definition, status, hasChanges, saveState, publish, flush } = useWorkspace();
+  const { id, definition, status, hasChanges, saveState, saveError, publish, flush } = useWorkspace();
   const router = useRouter();
   const [publishing, setPublishing] = useState(false);
   const title = definition.title.trim() || "Untitled form";
@@ -61,7 +66,10 @@ export function FormHeader() {
       <span className="hidden md:inline-flex">
         <StatusBadge status={status} />
       </span>
-      <SaveIndicator state={saveState} />
+      {status !== "draft" && hasChanges ? (
+        <span className="hidden text-[13px] text-warning lg:inline">Unpublished changes</span>
+      ) : null}
+      <SaveIndicator state={saveState} error={saveError} />
       <div className="ml-auto flex shrink-0 items-center gap-1.5">
         <Button variant="ghost" size="sm" onClick={onPreview} aria-label="Preview">
           <Icon icon={faArrowUpRightFromSquare} />
@@ -80,20 +88,32 @@ export function FormHeader() {
   );
 }
 
-function SaveIndicator({ state }: { state: SaveState }) {
+function SaveIndicator({ state, error }: { state: SaveState; error: string | null }) {
   const text =
-    state === "saved" ? "Saved" : state === "error" ? "Not saved, retrying" : "Saving...";
+    state === "saved"
+      ? "Saved"
+      : state === "failed"
+        ? "Not saved"
+        : state === "error"
+          ? "Not saved, retrying"
+          : "Saving...";
+  const bad = state === "error" || state === "failed";
   return (
     <span
       role="status"
       aria-live="polite"
-      className={cn(
-        "hidden shrink-0 items-center gap-1.5 text-[13px] sm:inline-flex",
-        state === "error" ? "text-danger" : "text-faint",
-      )}
+      title={error ?? text}
+      className={cn("inline-flex shrink-0 items-center gap-1.5 text-[13px]", bad ? "text-danger" : "text-faint")}
     >
-      {state === "saved" ? <Icon icon={faCheck} /> : state === "error" ? <Icon icon={faCircleExclamation} /> : null}
-      {text}
+      {state === "saved" ? (
+        <Icon icon={faCheck} />
+      ) : bad ? (
+        <Icon icon={faCircleExclamation} />
+      ) : (
+        <Icon icon={faCircleNotch} spin />
+      )}
+      {/* Phones show the icon only; the text stays available to screen readers. */}
+      <span className="max-sm:sr-only">{text}</span>
     </span>
   );
 }

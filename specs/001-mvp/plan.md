@@ -102,13 +102,15 @@ Block ids are short random strings created in the browser. Limits enforced by th
 
 **Autosave.** The editor keeps the definition in a reducer. Every change marks it dirty; a 600 ms debounce sends `saveDraft(formId, definition)`. Only one save is in flight; changes made during a save trigger one more save after it. The status pill shows Saving, Saved or "Not saved, retrying" with backoff. The server validates the whole definition with zod before writing.
 
-**Publish.** `publishForm(formId)` validates the draft (including logic references), copies it to `published`, sets `published_at`. "Unpublished changes" compares a stable JSON serialization of draft and published.
+**Publish.** The editor first flushes the autosave queue, then calls `publishFormAction(formId)`. The server reads the stored draft under a row lock (`SELECT ... FOR UPDATE`), validates it (including logic references), fills empty option labels, and writes it to both `draft` and `published` in one transaction, so an autosave cannot interleave. "Unpublished changes" compares a stable JSON serialization of draft and published.
+
+**Failed saves.** Network trouble retries with backoff. A deleted form, invalid content or a lost session is permanent: the queue stops, the header says "Not saved" and a toast explains what to do; edits stay in the page. Leaving the editor inside the app flushes pending edits.
 
 **Public form.** `/f/[slug]` is server-rendered from `published`. The client renderer splits blocks into steps at page breaks, evaluates conditions on every change, validates the current step with the shared validator, and submits through `submitResponse(slug, answers, honeypot)`. The server reloads the published definition, recomputes visibility, validates, drops hidden answers, builds snapshots and inserts. A filled honeypot returns success without storing.
 
 **Views.** After the public form mounts, it calls `recordView(slug)` once per browser session (sessionStorage flag). The server increments `view_count` atomically. Completion rate = submissions / views, shown as a dash when views are 0.
 
-**CSV.** `GET /forms/[id]/results/export` (owner only) streams a UTF-8 file with BOM, RFC 4180 quoting, multi-choice values joined with "; ", and protection against formula injection (cells starting with `=`, `+`, `-`, `@` are prefixed with `'`).
+**CSV.** `GET /forms/[id]/results/export` (owner only; `?format=excel` switches to semicolons) returns a UTF-8 file with BOM, RFC 4180 quoting, multi-choice values joined with "; ", and protection against formula injection (cells starting with `=`, `+`, `-`, `@` are prefixed with `'`).
 
 ## 5. Routes
 

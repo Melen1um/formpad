@@ -10,7 +10,7 @@ import {
   type DragEndEvent,
 } from "@dnd-kit/core";
 import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { useId, useMemo } from "react";
+import { useId, useMemo, useState } from "react";
 import { moveBlock, setTitle } from "@/lib/forms/edits";
 import { BLOCK_META } from "@/lib/forms/blocks";
 import { LIMITS, isQuestion, type Block } from "@/lib/forms/schema";
@@ -47,6 +47,7 @@ function EditorCanvas() {
   );
   const blocks = definition.blocks;
   const dndId = useId();
+  const [activeId, setActiveId] = useState<string | null>(null);
 
   // Where Enter and ArrowUp lead from each block, and the page number after each break.
   const layout = useMemo(() => {
@@ -105,17 +106,22 @@ function EditorCanvas() {
         <div className="mt-8 flex flex-col gap-1">
           <DndContext id={dndId} accessibility={{ announcements }} sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd} modifiers={[verticalOnly]}>
             <SortableContext items={blocks.map((b) => b.id)} strategy={verticalListSortingStrategy}>
-              {blocks.map((block, index) => (
-                <BlockView
-                  key={block.id}
-                  block={block}
-                  index={index}
-                  total={blocks.length}
-                  nextFocus={layout[index]!.next}
-                  previousFocus={layout[index]!.previous}
-                  pageNumber={layout[index]!.page}
-                />
-              ))}
+              {blocks.map((block, index) => {
+                const place = layout[index] ?? { next: "composer", previous: "title", page: 1 };
+                return (
+                  <BlockView
+                    key={block.id}
+                    block={block}
+                    active={block.id === activeId}
+                    onActivate={setActiveId}
+                    index={index}
+                    total={blocks.length}
+                    nextFocus={place.next}
+                    previousFocus={place.previous}
+                    pageNumber={place.page}
+                  />
+                );
+              })}
             </SortableContext>
           </DndContext>
         </div>

@@ -42,7 +42,15 @@ export function QuestionField({ block, value, error, onChange }: FieldProps) {
         </p>
       ) : null}
       <div className="mt-3">
-        <Control block={block} id={id} value={value} onChange={onChange} invalid={Boolean(error)} describedBy={describedBy} />
+        <Control
+          block={block}
+          id={id}
+          label={label}
+          value={value}
+          onChange={onChange}
+          invalid={Boolean(error)}
+          describedBy={describedBy}
+        />
       </div>
       {error ? (
         <p id={`${id}-error`} className="mt-2 text-[13px] font-medium text-danger">
@@ -70,6 +78,7 @@ export function QuestionField({ block, value, error, onChange }: FieldProps) {
 function Control({
   block,
   id,
+  label,
   value,
   onChange,
   invalid,
@@ -77,6 +86,7 @@ function Control({
 }: {
   block: QuestionBlock;
   id: string;
+  label: string;
   value: RawValue;
   onChange: (value: RawValue) => void;
   invalid: boolean;
@@ -175,7 +185,7 @@ function Control({
       );
     }
     case "rating":
-      return <Rating id={id} value={text} onChange={onChange} />;
+      return <Rating id={id} label={label} value={text} onChange={onChange} />;
   }
 }
 
@@ -224,7 +234,17 @@ function ChoiceOption({
   );
 }
 
-function Rating({ id, value, onChange }: { id: string; value: string; onChange: (value: RawValue) => void }) {
+function Rating({
+  id,
+  label,
+  value,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: RawValue) => void;
+}) {
   const current = Number(value) || 0;
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   function onKeyDown(event: KeyboardEvent, star: number) {
@@ -236,7 +256,7 @@ function Rating({ id, value, onChange }: { id: string; value: string; onChange: 
     refs.current[next - 1]?.focus();
   }
   return (
-    <div role="radiogroup" aria-labelledby={undefined} id={id} className="flex gap-1">
+    <div role="radiogroup" aria-label={label} id={id} className="flex gap-1">
       {Array.from({ length: RATING_MAX }, (_, i) => {
         const star = i + 1;
         const on = star <= current;

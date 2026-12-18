@@ -13,12 +13,18 @@ import {
   type FormDefinition,
 } from "@/lib/forms/schema";
 import * as data from "@/server/forms";
-import { requireUser } from "@/server/session";
+import { getCurrentUser, requireUser } from "@/server/session";
 
-export type ActionResult<T = object> = ({ ok: true } & T) | { ok: false; error: string };
+export type ErrorCode = "not_found" | "invalid" | "unauthorized";
+export type ActionResult<T = object> = ({ ok: true } & T) | { ok: false; error: string; code?: ErrorCode };
 
 const formId = z.string().uuid();
-const NOT_FOUND = { ok: false as const, error: "This form no longer exists." };
+const NOT_FOUND = { ok: false as const, error: "This form no longer exists.", code: "not_found" as const };
+const SIGNED_OUT = {
+  ok: false as const,
+  error: "You were signed out. Sign in again in another tab, then come back: your edits are still here.",
+  code: "unauthorized" as const,
+};
 
 function parseDefinition(input: unknown): FormDefinition | null {
   const parsed = formDefinitionSchema.safeParse(input);
@@ -60,14 +66,20 @@ export async function renameFormAction(id: string, title: string): Promise<Actio
   return { ok: true };
 }
 
+// The editor's own actions report a lost session instead of redirecting,
+// so the browser keeps unsaved edits.
+
 export async function saveDraftAction(
   id: string,
   input: unknown,
 ): Promise<ActionResult<{ savedAt: string }>> {
-  const user = await requireUser();
+  const user = await getCurrentUser();
+  if (!user) return SIGNED_OUT;
   if (!formId.safeParse(id).success) return NOT_FOUND;
   const definition = parseDefinition(input);
-  if (!definition) return { ok: false, error: "Some changes could not be saved. Reload the page." };
+  if (!definition) {
+    return { ok: false, error: "Some changes could not be saved. Reload the page.", code: "invalid" };
+  }
   const savedAt = await data.saveDraft(user.id, id, definition);
   if (!savedAt) return NOT_FOUND;
   return { ok: true, savedAt: savedAt.toISOString() };
@@ -90,19 +102,22 @@ function prepareForPublishing(definition: FormDefinition): FormDefinition {
   };
 }
 
-export async function publishFormAction(id: string, input: unknown): Promise<ActionResult> {
-  const user = await requireUser();
+/** Publishes the stored draft. The editor saves everything first, then calls this. */
+export async function publishFormAction(id: string): Promise<ActionResult<{ published: FormDefinition }>> {
+  const user = await getCurrentUser();
+  if (!user) return SIGNED_OUT;
   if (!formId.safeParse(id).success) return NOT_FOUND;
-  const parsed = parseDefinition(input);
-  if (!parsed) return { ok: false, error: "The form has invalid content. Reload the page." };
-  if (!parsed.blocks.some(isQuestion)) {
-    return { ok: false, error: "Add at least one question before publishing." };
-  }
-  const definition = prepareForPublishing(parsed);
-  if (!(await data.publishForm(user.id, id, definition))) return NOT_FOUND;
+  const result = await data.publishDraft(user.id, id, (draft) => {
+    const parsed = parseDefinition(draft);
+    if (!parsed) return { error: "The form has invalid content. Reload the page." };
+    if (!parsed.blocks.some(isQuestion)) return { error: "Add at least one question before publishing." };
+    return { definition: prepareForPublishing(parsed) };
+  });
+  if (!result) return NOT_FOUND;
+  if ("error" in result) return { ok: false, error: result.error, code: "invalid" };
   revalidatePath("/forms");
   revalidatePath(`/forms/${id}`, "layout");
-  return { ok: true };
+  return { ok: true, published: result.definition };
 }
 
 export async function setClosedAction(id: string, closed: boolean): Promise<ActionResult> {

@@ -32,9 +32,9 @@ Every task ends with `pnpm typecheck && pnpm lint && pnpm test` green and the "C
 
 ## Phase 2. Respondent
 
-- [ ] **T10 Public form renderer.** `/f/[slug]` from `published`: field components for every block type, steps at page breaks with progress and Back, client validation with messages, thank-you screen, not-published and closed screens, mobile-first layout, keyboard and screen reader basics.
+- [x] **T10 Public form renderer.** `/f/[slug]` from `published`: field components for every block type, steps at page breaks with progress and Back, client validation with messages, thank-you screen, not-published and closed screens, mobile-first layout, keyboard and screen reader basics.
   Check: US4 at 390 px and 1440 px; keyboard-only run.
-- [ ] **T11 Submit and views.** `submitResponse` server action (reload published, recompute visibility, validate, drop hidden, snapshots, honeypot), `recordView` once per browser session.
+- [x] **T11 Submit and views.** `submitResponse` server action (reload published, recompute visibility, validate, drop hidden, snapshots, honeypot), `recordView` once per browser session.
   Check: a tampered request with an invalid choice id or a missing required answer is rejected; closed form rejects.
 
 ## Phase 3. Results and settings

@@ -35,8 +35,8 @@ export function FormHeader() {
     // Open the tab synchronously so pop-up blockers allow it, then point it at the preview.
     const tab = window.open("about:blank", "_blank");
     await flush();
-    if (tab) tab.location.href = `/forms/${id}/preview`;
-    else router.push(`/forms/${id}/preview`);
+    if (tab) tab.location.href = `/preview/${id}`;
+    else router.push(`/preview/${id}`);
   }
 
   const publishLabel =

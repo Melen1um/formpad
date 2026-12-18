@@ -1,6 +1,6 @@
 "use client";
 
-import { faArrowUpRightFromSquare, faCopy } from "@fortawesome/free-solid-svg-icons";
+import { faArrowUpRightFromSquare, faCode, faCopy } from "@fortawesome/free-solid-svg-icons";
 import { useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { Button, buttonClass } from "@/components/ui/button";
@@ -22,7 +22,8 @@ export function copyText(text: string, done = "Copied") {
 }
 
 export function SharePanel() {
-  const { slug, status, publish, setClosed, hasChanges } = useWorkspace();
+  const { slug, status, publish, setClosed, hasChanges, definition } = useWorkspace();
+  const title = definition.title.trim() || "Form";
   const origin = useOrigin();
   const [busy, setBusy] = useState(false);
   const url = `${origin}/f/${slug}`;
@@ -98,8 +99,31 @@ export function SharePanel() {
           </p>
         ) : null}
       </Section>
+
+      <Section title="Embed on your site">
+        <p className="text-[15px] text-muted">
+          Paste this where the form should appear. It fits the width of the page and grows with the form, so
+          respondents never scroll inside a box.
+        </p>
+        <pre className="mt-4 max-h-56 overflow-auto rounded-[var(--radius-control)] bg-ink px-4 py-3.5 text-[12.5px] leading-relaxed whitespace-pre-wrap break-all text-white/90">
+          <code>{origin ? embedCode(origin, slug, title) : ""}</code>
+        </pre>
+        <Button className="mt-3" onClick={() => copyText(embedCode(origin, slug, title), "Embed code copied")} disabled={!origin}>
+          <Icon icon={faCode} />
+          Copy embed code
+        </Button>
+      </Section>
     </div>
   );
+}
+
+/** iframe plus a tiny listener that sets its height from the form's messages. */
+export function embedCode(origin: string, slug: string, title: string): string {
+  const safeTitle = title.replace(/[<>"&]/g, "");
+  return [
+    `<iframe src="${origin}/f/${slug}?embed=1" title="${safeTitle}" data-formpad="${slug}" width="100%" height="640" loading="lazy" style="border:0;max-width:720px"></iframe>`,
+    `<script>addEventListener("message",function(e){if(e.origin!=="${origin}")return;var d=e.data||{};if(d.type!=="formpad:height")return;var f=document.querySelector('iframe[data-formpad="'+d.slug+'"]');if(f)f.style.height=d.height+"px"})</script>`,
+  ].join("\n");
 }
 
 export function Section({ title, children }: { title: string; children: React.ReactNode }) {

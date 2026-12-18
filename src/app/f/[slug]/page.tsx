@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { EmbedResizer } from "@/features/public-form/embed-resizer";
 import { FormRenderer } from "@/features/public-form/form-renderer";
 import { Notice, PublicShell } from "@/features/public-form/public-shell";
 import { getPublicForm } from "@/server/forms";
@@ -46,6 +47,7 @@ export default async function PublicFormPage({ params, searchParams }: Props) {
   return (
     <PublicShell embedded={embedded}>
       <FormRenderer slug={form.slug} definition={form.definition} settings={form.settings} embedded={embedded} />
+      {embedded ? <EmbedResizer slug={form.slug} /> : null}
     </PublicShell>
   );
 }

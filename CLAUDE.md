@@ -15,7 +15,7 @@ Do not build P1 items before the P0 review, and never build P2 items.
 
 ## Commands
 ```
-pnpm dev            # http://localhost:3000, uses formpad_dev
+pnpm dev            # uses formpad_dev; run on a free port, e.g. pnpm dev --port 3200
 pnpm typecheck
 pnpm lint
 pnpm test           # Vitest, pure logic in src/lib

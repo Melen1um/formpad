@@ -6,7 +6,7 @@ Every task ends with `pnpm typecheck && pnpm lint && pnpm test` green and the "C
 
 ## Phase 0. Foundation
 
-- [ ] **T01 Scaffold.** Next.js 16 + TypeScript strict + Tailwind 4 + ESLint + Prettier, pnpm, `src/` layout from plan section 6, scripts `dev`, `build`, `start`, `typecheck`, `lint`, `test`, `test:e2e`, `db:generate`, `db:migrate`, `db:seed`. The repo already has `specs/` and `CLAUDE.md`: scaffold in a temporary folder and move the files in.
+- [x] **T01 Scaffold.** Next.js 16 + TypeScript strict + Tailwind 4 + ESLint + Prettier, pnpm, `src/` layout from plan section 6, scripts `dev`, `build`, `start`, `typecheck`, `lint`, `test`, `test:e2e`, `db:generate`, `db:migrate`, `db:seed`. The repo already has `specs/` and `CLAUDE.md`: scaffold in a temporary folder and move the files in.
   Check: `pnpm dev` serves a page, `pnpm build` passes.
 - [ ] **T02 Database.** Drizzle + postgres.js, `forms` and `submissions` tables (plan section 3), first migration, local `formpad_dev` and `formpad_test` databases, `.env.example`.
   Check: `pnpm db:migrate` on an empty database creates all tables.

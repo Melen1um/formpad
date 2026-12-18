@@ -1,0 +1,7 @@
+allowBuilds:
+  esbuild: true
+  sharp: false
+  unrs-resolver: false
+  # optional peers of better-auth that this project does not use
+  "@prisma/client": false
+  better-sqlite3: false

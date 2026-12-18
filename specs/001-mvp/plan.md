@@ -7,7 +7,7 @@ How we build what `spec.md` describes. Versions are the current stable releases 
 | Layer | Choice | Why | Rejected |
 |---|---|---|---|
 | App | Next.js 16 (App Router, Server Components, Server Actions), React 19, TypeScript strict | One deployable for UI and API, server actions remove hand-written REST for CRUD | Separate SPA + API: twice the surface for an MVP |
-| Styling | Tailwind CSS 4, own components on Radix primitives (dialog, dropdown, popover, switch, tooltip), lucide icons | Accessible primitives without a stock look | Full UI kit: generic appearance |
+| Styling | Tailwind CSS 4, own components on Radix primitives (dialog, dropdown, popover, switch, tooltip), Font Awesome (solid set only), Geologica for headings and Onest for text | Accessible primitives without a stock look; one icon style; both fonts cover Latin and Cyrillic | Full UI kit: generic appearance |
 | Database | PostgreSQL 16; Neon in production, local Homebrew Postgres for dev and tests | Relational data plus `jsonb` for form definitions; the same engine everywhere | SQLite: no persistent disk on Vercel |
 | ORM | Drizzle ORM + drizzle-kit migrations, `postgres` (postgres.js) driver | Typed SQL, plain migrations, one driver for local and Neon | Prisma: heavier client and cold starts |
 | Auth | Better Auth, email and password, database sessions, Drizzle adapter | Maintained, secure defaults (hashing, sessions, CSRF), small integration | Auth.js credentials: awkward without OAuth; hand-rolled: risk |
@@ -20,6 +20,8 @@ How we build what `spec.md` describes. Versions are the current stable releases 
 | CI | GitHub Actions with a Postgres service | Typecheck, lint, unit, build and e2e on every push | |
 
 Package manager: pnpm. Node 22.
+
+Next.js 16 ships with Cache Components on by default in new projects. We turn it off: every creator page is per-user and dynamic, and the previous rendering model keeps session reads simple. Revisit if the public form needs static prerendering.
 
 ## 2. Architecture
 

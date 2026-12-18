@@ -1,0 +1,36 @@
+import type { Metadata, Viewport } from "next";
+import { Geologica, Onest } from "next/font/google";
+import { config as faConfig } from "@fortawesome/fontawesome-svg-core";
+import "@fortawesome/fontawesome-svg-core/styles.css";
+import { Toaster } from "@/components/ui/toaster";
+import "./globals.css";
+
+// Font Awesome CSS is imported above; do not inject it again at runtime.
+faConfig.autoAddCss = false;
+
+const onest = Onest({ variable: "--font-onest", subsets: ["latin", "cyrillic"] });
+const geologica = Geologica({
+  variable: "--font-geologica",
+  subsets: ["latin", "cyrillic"],
+  weight: ["500", "600", "700"],
+});
+
+export const metadata: Metadata = {
+  title: { default: "Formpad", template: "%s | Formpad" },
+  description: "Forms that feel like writing a document. Build, share, collect answers.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#ffffff",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className={`${onest.variable} ${geologica.variable} antialiased`}>
+      <body className="min-h-dvh">
+        {children}
+        <Toaster />
+      </body>
+    </html>
+  );
+}

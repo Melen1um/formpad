@@ -7,6 +7,7 @@ import {
   faEllipsis,
   faRightLeft,
   faAlignJustify,
+  faCodeBranch,
   faTrashCan,
 } from "@fortawesome/free-solid-svg-icons";
 import { Button } from "@/components/ui/button";
@@ -22,7 +23,15 @@ import {
   MenuTrigger,
 } from "@/components/ui/menu";
 import { BLOCK_META } from "@/lib/forms/blocks";
-import { changeBlockType, duplicateBlock, moveBlock, removeBlock, setHelp } from "@/lib/forms/edits";
+import {
+  changeBlockType,
+  defaultCondition,
+  duplicateBlock,
+  moveBlock,
+  removeBlock,
+  setHelp,
+  setLogic,
+} from "@/lib/forms/edits";
 import { QUESTION_TYPES, isQuestion, type Block, type BlockType } from "@/lib/forms/schema";
 import { BLOCK_ICON } from "./block-icons";
 import { focusKey, useRequestFocus } from "./focus";
@@ -36,9 +45,10 @@ function convertibleTypes(block: Block): BlockType[] {
 }
 
 export function BlockMenu({ block, index, total }: { block: Block; index: number; total: number }) {
-  const { update } = useWorkspace();
+  const { definition, update } = useWorkspace();
   const requestFocus = useRequestFocus();
   const targets = convertibleTypes(block);
+  const firstCondition = isQuestion(block) && !block.logic ? defaultCondition(definition, block.id) : null;
   const name = BLOCK_META[block.type].name;
 
   return (
@@ -78,6 +88,19 @@ export function BlockMenu({ block, index, total }: { block: Block; index: number
             }}
           >
             {block.help === undefined ? "Add description" : "Remove description"}
+          </MenuItem>
+        ) : null}
+        {isQuestion(block) && block.logic ? (
+          <MenuItem icon={<Icon icon={faCodeBranch} />} onSelect={() => update((d) => setLogic(d, block.id, null))}>
+            Always show
+          </MenuItem>
+        ) : isQuestion(block) ? (
+          <MenuItem
+            icon={<Icon icon={faCodeBranch} />}
+            disabled={!firstCondition}
+            onSelect={() => firstCondition && update((d) => setLogic(d, block.id, firstCondition))}
+          >
+            {firstCondition ? "Show only if..." : "Show only if (add a question above first)"}
           </MenuItem>
         ) : null}
         {targets.length > 0 || isQuestion(block) ? <MenuSeparator /> : null}

@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { createBlock } from "./blocks";
 import {
   addOption,
+  defaultCondition,
+  setLogic,
   arrayMove,
   changeBlockType,
   duplicateBlock,
@@ -71,5 +73,19 @@ describe("edits", () => {
   it("changes type and caps the title", () => {
     expect(changeBlockType(base, "t", "email").blocks[0]).toMatchObject({ id: "t", type: "email", label: "Name" });
     expect(setTitle(base, "x".repeat(300)).title).toHaveLength(200);
+  });
+
+  it("sets, replaces and clears a condition", () => {
+    const condition = defaultCondition(base, "c");
+    expect(condition).toEqual({ blockId: "t", operator: "is_answered" });
+    const withLogic = setLogic(base, "c", condition);
+    expect(withLogic.blocks[1]).toMatchObject({ logic: condition });
+    expect(setLogic(withLogic, "c", null).blocks[1]).not.toHaveProperty("logic");
+    expect(defaultCondition(base, "t")).toBeNull();
+  });
+
+  it("defaults to the first option of a choice question above", () => {
+    const def: FormDefinition = { ...base, blocks: [choice, text] };
+    expect(defaultCondition(def, "t")).toEqual({ blockId: "c", operator: "equals", value: "o1" });
   });
 });

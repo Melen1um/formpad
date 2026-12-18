@@ -1,5 +1,5 @@
 import { cloneBlock, convertBlock, newId } from "./blocks";
-import { LIMITS, isChoice, type Block, type BlockType, type FormDefinition } from "./schema";
+import { LIMITS, isChoice, isQuestion, type Block, type BlockType, type Condition, type FormDefinition } from "./schema";
 
 /** Pure edits used by the editor. Each returns a new definition and never mutates. */
 
@@ -120,4 +120,30 @@ export function setHelp(definition: FormDefinition, blockId: string, help: strin
     else copy.help = help.slice(0, LIMITS.help);
     return copy;
   });
+}
+
+/** Set or clear the "show only if" condition of a question. */
+export function setLogic(definition: FormDefinition, blockId: string, logic: Condition | null): FormDefinition {
+  return mapBlock(definition, blockId, (block) => {
+    if (!("label" in block)) return block;
+    const copy = { ...block };
+    if (logic) copy.logic = logic;
+    else delete copy.logic;
+    return copy;
+  });
+}
+
+/** A sensible first condition: the nearest question above, "is" its first option or "is answered". */
+export function defaultCondition(definition: FormDefinition, blockId: string): Condition | null {
+  const index = definition.blocks.findIndex((block) => block.id === blockId);
+  for (let i = index - 1; i >= 0; i--) {
+    const source = definition.blocks[i];
+    if (!source || !isQuestion(source)) continue;
+    if (isChoice(source)) {
+      const first = source.options[0];
+      if (first) return { blockId: source.id, operator: "equals", value: first.id };
+    }
+    return { blockId: source.id, operator: "is_answered" };
+  }
+  return null;
 }

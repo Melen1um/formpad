@@ -23,6 +23,7 @@ import { AutoTextarea } from "./auto-textarea";
 import { BlockMenu } from "./block-menu";
 import { focusKey, useRequestFocus } from "./focus";
 import { InsertButton } from "./insert-button";
+import { LogicEditor } from "./logic-editor";
 import { OptionsEditor } from "./options-editor";
 import { useWorkspace } from "./workspace";
 
@@ -51,8 +52,15 @@ export const BlockView = memo(function BlockView({
   previousFocus,
   pageNumber,
 }: Props) {
-  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
-    useSortable({ id: block.id });
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: block.id });
 
   return (
     <div
@@ -95,7 +103,17 @@ export const BlockView = memo(function BlockView({
   );
 });
 
-function Toolbar({ block, index, total, active }: { block: Block; index: number; total: number; active: boolean }) {
+function Toolbar({
+  block,
+  index,
+  total,
+  active,
+}: {
+  block: Block;
+  index: number;
+  total: number;
+  active: boolean;
+}) {
   const { update } = useWorkspace();
   const switchId = useId();
   return (
@@ -110,7 +128,10 @@ function Toolbar({ block, index, total, active }: { block: Block; index: number;
       )}
     >
       {isQuestion(block) ? (
-        <label htmlFor={switchId} className="flex items-center gap-2 rounded-full bg-paper py-1 pr-1 pl-2.5 text-[13px] text-muted">
+        <label
+          htmlFor={switchId}
+          className="flex items-center gap-2 rounded-full bg-paper py-1 pr-1 pl-2.5 text-[13px] text-muted"
+        >
           Required
           <Switch.Root
             id={switchId}
@@ -152,7 +173,9 @@ function QuestionEditor({
   const nav = useNavigation(nextFocus, previousFocus);
   const requestFocus = useRequestFocus();
   const setField = (patch: Partial<Pick<QuestionBlock, "label" | "help">>) =>
-    update((d) => mapBlock(d, block.id, (b) => (isQuestion(b) ? ({ ...b, ...patch } as Block) : b)));
+    update((d) =>
+      mapBlock(d, block.id, (b) => (isQuestion(b) ? ({ ...b, ...patch } as Block) : b)),
+    );
 
   function onLabelKey(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key === "Enter" && !event.shiftKey) {
@@ -169,45 +192,48 @@ function QuestionEditor({
   }
 
   return (
-    <div className="md:pr-40">
-      <div className="relative">
-        {/* Invisible copy of the label puts the required mark right after the last word. */}
-        {block.required ? (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 text-[17px] leading-snug font-semibold break-words whitespace-pre-wrap text-transparent"
-          >
-            {block.label || `${BLOCK_META[block.type].name} question`}
-            <span className="text-accent"> *</span>
-          </div>
+    <>
+      <div className="md:pr-40">
+        <div className="relative">
+          {/* Invisible copy of the label puts the required mark right after the last word. */}
+          {block.required ? (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 text-[17px] leading-snug font-semibold break-words whitespace-pre-wrap text-transparent"
+            >
+              {block.label || `${BLOCK_META[block.type].name} question`}
+              <span className="text-accent"> *</span>
+            </div>
+          ) : null}
+          <AutoTextarea
+            data-focus={focusKey("label", block.id)}
+            value={block.label}
+            onChange={(event) => setField({ label: event.target.value.replace(/\n/g, " ") })}
+            onKeyDown={onLabelKey}
+            placeholder={`${BLOCK_META[block.type].name} question`}
+            aria-label={block.required ? "Question (required)" : "Question"}
+            maxLength={LIMITS.label}
+            className="relative pr-4 text-[17px] leading-snug font-semibold text-ink"
+          />
+        </div>
+        {block.help !== undefined ? (
+          <AutoTextarea
+            data-focus={focusKey("text", block.id, "help")}
+            value={block.help}
+            onChange={(event) => setField({ help: event.target.value })}
+            onBlur={() => {
+              if (block.help?.trim() === "") update((d) => setHelp(d, block.id, undefined));
+            }}
+            placeholder="Description, shown under the question"
+            aria-label="Description"
+            maxLength={LIMITS.help}
+            className="mt-1 text-sm text-muted"
+          />
         ) : null}
-        <AutoTextarea
-          data-focus={focusKey("label", block.id)}
-          value={block.label}
-          onChange={(event) => setField({ label: event.target.value.replace(/\n/g, " ") })}
-          onKeyDown={onLabelKey}
-          placeholder={`${BLOCK_META[block.type].name} question`}
-          aria-label={block.required ? "Question (required)" : "Question"}
-          maxLength={LIMITS.label}
-          className="relative pr-4 text-[17px] leading-snug font-semibold text-ink"
-        />
+        <FieldPreview block={block} nextFocus={nextFocus} />
       </div>
-      {block.help !== undefined ? (
-        <AutoTextarea
-          data-focus={focusKey("text", block.id, "help")}
-          value={block.help}
-          onChange={(event) => setField({ help: event.target.value })}
-          onBlur={() => {
-            if (block.help?.trim() === "") update((d) => setHelp(d, block.id, undefined));
-          }}
-          placeholder="Description, shown under the question"
-          aria-label="Description"
-          maxLength={LIMITS.help}
-          className="mt-1 text-sm text-muted"
-        />
-      ) : null}
-      <FieldPreview block={block} nextFocus={nextFocus} />
-    </div>
+      {block.logic ? <LogicEditor block={block} condition={block.logic} /> : null}
+    </>
   );
 }
 
@@ -235,7 +261,9 @@ function FieldPreview({ block, nextFocus }: { block: QuestionBlock; nextFocus: s
           onChange={(event) =>
             update((d) =>
               mapBlock(d, block.id, (b) =>
-                isTextLike(b) ? { ...b, placeholder: event.target.value.slice(0, LIMITS.placeholder) } : b,
+                isTextLike(b)
+                  ? { ...b, placeholder: event.target.value.slice(0, LIMITS.placeholder) }
+                  : b,
               ),
             )
           }
@@ -249,7 +277,10 @@ function FieldPreview({ block, nextFocus }: { block: QuestionBlock; nextFocus: s
 
   if (block.type === "date") {
     return (
-      <div className="mt-3 flex h-11 w-[200px] items-center justify-between rounded-[var(--radius-control)] border border-line bg-paper px-3.5 text-[15px] text-line-strong" aria-hidden="true">
+      <div
+        className="mt-3 flex h-11 w-[200px] items-center justify-between rounded-[var(--radius-control)] border border-line bg-paper px-3.5 text-[15px] text-line-strong"
+        aria-hidden="true"
+      >
         DD / MM / YYYY
         <Icon icon={faCalendarDays} />
       </div>
@@ -286,7 +317,10 @@ function ContentEditor({
           update((d) =>
             mapBlock(d, block.id, (b) =>
               b.type === "heading" || b.type === "paragraph"
-                ? { ...b, text: isHeading ? event.target.value.replace(/\n/g, " ") : event.target.value }
+                ? {
+                    ...b,
+                    text: isHeading ? event.target.value.replace(/\n/g, " ") : event.target.value,
+                  }
                 : b,
             ),
           )
@@ -301,7 +335,9 @@ function ContentEditor({
             nav.previous();
           }
         }}
-        placeholder={isHeading ? "Section heading" : "Text for respondents: instructions, context, a thank-you"}
+        placeholder={
+          isHeading ? "Section heading" : "Text for respondents: instructions, context, a thank-you"
+        }
         aria-label={isHeading ? "Heading" : "Text"}
         maxLength={LIMITS.text}
         className={
@@ -316,7 +352,11 @@ function ContentEditor({
 
 function PageBreak({ pageNumber }: { pageNumber: number }) {
   return (
-    <div className="flex items-center gap-3 py-2 md:pr-14" role="separator" aria-label={`Page ${pageNumber} starts here`}>
+    <div
+      className="flex items-center gap-3 py-2 md:pr-14"
+      role="separator"
+      aria-label={`Page ${pageNumber} starts here`}
+    >
       <span className="h-px flex-1 bg-line-strong" />
       <span className="rounded-full border border-line-strong bg-paper px-3 py-1 text-xs font-medium text-muted">
         Page {pageNumber}

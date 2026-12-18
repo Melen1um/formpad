@@ -19,12 +19,15 @@ export const AutoTextarea = forwardRef<
 
   useLayoutEffect(() => {
     const el = inner.current;
-    if (!el) return;
+    // Browsers with field-sizing size the box themselves (see the class below).
+    if (!el || CSS.supports("field-sizing", "content")) return;
     const fit = () => {
       el.style.height = "0px";
       el.style.height = `${el.scrollHeight}px`;
     };
     fit();
+    // Web fonts change line breaks once they load; width changes do too.
+    void document.fonts?.ready.then(fit);
     const observer = new ResizeObserver(fit);
     observer.observe(el);
     return () => observer.disconnect();
@@ -36,7 +39,7 @@ export const AutoTextarea = forwardRef<
       rows={1}
       value={value}
       className={cn(
-        "block w-full resize-none overflow-hidden bg-transparent p-0 outline-none placeholder:text-faint",
+        "block w-full resize-none overflow-hidden bg-transparent p-0 outline-none [field-sizing:content] placeholder:text-faint",
         className,
       )}
       {...props}

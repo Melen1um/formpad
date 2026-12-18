@@ -50,7 +50,7 @@ Every task ends with `pnpm typecheck && pnpm lint && pnpm test` green and the "C
 
 ## Phase 4. P1 extras (only after the P0 review)
 
-- [ ] **T15 Conditional logic.** "Show if" editor on a question (only earlier questions selectable), renderer and server already use `evaluateVisibility`; moving a block above its condition source removes the condition with a toast.
+- [x] **T15 Conditional logic.** "Show if" editor on a question (only earlier questions selectable), renderer and server already use `evaluateVisibility`; moving a block above its condition source removes the condition with a toast.
   Check: US6.
 - [ ] **T16 Per-question summary.** Bars for choice and rating counts, answer counts for the rest, on the results page.
   Check: counts match the table.

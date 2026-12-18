@@ -61,7 +61,7 @@ Every task ends with `pnpm typecheck && pnpm lint && pnpm test` green and the "C
 
 - [ ] **T18 Landing and states.** Landing page, 404 and error pages, loading skeletons without layout shift, favicon and page titles.
   Check: every route has a designed loading, empty and error state.
-- [ ] **T19 Demo seed.** `scripts/seed.ts`: demo account, three realistic example forms (feedback with logic, event registration with steps, job application), 15 to 40 responses each spread over the last weeks; idempotent reset.
+- [x] **T19 Demo seed.** `scripts/seed.ts`: demo account, three realistic example forms (feedback with logic, event registration with steps, job application), 15 to 40 responses each spread over the last weeks; idempotent reset.
   Check: running it twice gives the same state.
 - [ ] **T20 End-to-end tests.** Playwright core journey and the foreign-form check (plan section 8), Chromium + WebKit, run against a production build on `formpad_test`.
   Check: `pnpm test:e2e` green twice in a row.

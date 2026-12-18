@@ -118,7 +118,8 @@ describe("logic", () => {
   const cases: [QuestionBlock, Parameters<typeof evaluateCondition>[0], string | string[] | undefined, boolean][] = [
     [checkboxes, { blockId: "tags", operator: "equals", value: "b" }, ["a", "b"], true],
     [checkboxes, { blockId: "tags", operator: "contains", value: "c" }, ["a"], false],
-    [checkboxes, { blockId: "tags", operator: "not_equals", value: "c" }, undefined, true],
+    [checkboxes, { blockId: "tags", operator: "not_equals", value: "c" }, undefined, false],
+    [checkboxes, { blockId: "tags", operator: "not_equals", value: "c" }, ["a"], true],
     [
       { id: "n", type: "number", label: "", required: false },
       { blockId: "n", operator: "equals", value: "3" },

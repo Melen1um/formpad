@@ -90,6 +90,8 @@ type Condition = {
 };
 ```
 
+Conditions match only when the source question has an answer: `equals`, `not_equals` and `contains` are false for an empty source, so a follow-up never shows before its trigger is answered. A question whose source is hidden treats the source as empty, so hiding cascades.
+
 Block ids are short random strings created in the browser. Limits enforced by the schema: 200 blocks, 50 options per question, label 500 chars, short answer 500 chars, long answer 10 000 chars.
 
 ### Answers

@@ -62,7 +62,8 @@ export function evaluateCondition(
     case "equals":
       return equalsValue(source, value, expected);
     case "not_equals":
-      return !equalsValue(source, value, expected);
+      // A follow-up needs an answer to react to: an empty source never matches.
+      return isAnswered(value) && !equalsValue(source, value, expected);
     case "contains":
       return containsValue(source, value, expected);
   }

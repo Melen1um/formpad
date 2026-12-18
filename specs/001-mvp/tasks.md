@@ -10,7 +10,7 @@ Every task ends with `pnpm typecheck && pnpm lint && pnpm test` green and the "C
   Check: `pnpm dev` serves a page, `pnpm build` passes.
 - [x] **T02 Database.** Drizzle + postgres.js, `forms` and `submissions` tables (plan section 3), first migration, local `formpad_dev` and `formpad_test` databases, `.env.example`.
   Check: `pnpm db:migrate` on an empty database creates all tables.
-- [ ] **T03 Auth.** [P] Better Auth (email + password, autoSignIn, min length 8), its tables via migration, `/api/auth/[...all]`, `requireUser()`, `proxy.ts` redirect with return URL, `/login` and `/signup` pages, sign out in the app header, "Use demo account" button.
+- [x] **T03 Auth.** [P] Better Auth (email + password, autoSignIn, min length 8), its tables via migration, `/api/auth/[...all]`, `requireUser()`, `proxy.ts` redirect with return URL, `/login` and `/signup` pages, sign out in the app header, "Use demo account" button.
   Check: sign up, sign out, sign in, wrong password error, redirect back after login (US1).
 - [x] **T04 Form domain module.** [P] `src/lib/forms`: zod schemas and types, block registry (label, icon, defaults per type), `evaluateVisibility`, `validateSubmission`, `buildAnswerSnapshots`, `isDraftChanged`, `toCsv`, `summarize`. Unit tests for every function and block type.
   Check: `pnpm test` covers all operators, hidden required questions, every block type's validation, CSV escaping.

@@ -62,7 +62,7 @@ async function main() {
 
   // Results.
   await page.goto(`${base}/forms/${feedback}/results`);
-  await page.getByRole("table").waitFor();
+  await page.getByText("34 of 34 answered").first().waitFor();
   await page.waitForLoadState("networkidle");
   await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
   await page.screenshot({ path: `${out}/results.png` });

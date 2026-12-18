@@ -1,0 +1,75 @@
+# Tasks 001: Formpad MVP
+
+Rules: work top to bottom, one task per commit, tick the box in the same commit.
+`[P]` = can run in parallel with the other `[P]` task of the same phase (different files).
+Every task ends with `pnpm typecheck && pnpm lint && pnpm test` green and the "Check" line done.
+
+## Phase 0. Foundation
+
+- [ ] **T01 Scaffold.** Next.js 16 + TypeScript strict + Tailwind 4 + ESLint + Prettier, pnpm, `src/` layout from plan section 6, scripts `dev`, `build`, `start`, `typecheck`, `lint`, `test`, `test:e2e`, `db:generate`, `db:migrate`, `db:seed`. The repo already has `specs/` and `CLAUDE.md`: scaffold in a temporary folder and move the files in.
+  Check: `pnpm dev` serves a page, `pnpm build` passes.
+- [ ] **T02 Database.** Drizzle + postgres.js, `forms` and `submissions` tables (plan section 3), first migration, local `formpad_dev` and `formpad_test` databases, `.env.example`.
+  Check: `pnpm db:migrate` on an empty database creates all tables.
+- [ ] **T03 Auth.** [P] Better Auth (email + password, autoSignIn, min length 8), its tables via migration, `/api/auth/[...all]`, `requireUser()`, `proxy.ts` redirect with return URL, `/login` and `/signup` pages, sign out in the app header, "Use demo account" button.
+  Check: sign up, sign out, sign in, wrong password error, redirect back after login (US1).
+- [ ] **T04 Form domain module.** [P] `src/lib/forms`: zod schemas and types, block registry (label, icon, defaults per type), `evaluateVisibility`, `validateSubmission`, `buildAnswerSnapshots`, `isDraftChanged`, `toCsv`, `summarize`. Unit tests for every function and block type.
+  Check: `pnpm test` covers all operators, hidden required questions, every block type's validation, CSV escaping.
+
+## Phase 1. Creator core
+
+- [ ] **T05 Dashboard.** `/forms`: list with status, responses, last edit; New form (creates and opens the editor); rename; duplicate; delete with confirmation; empty state for a new account.
+  Check: all actions work and are owner scoped; another user gets 404 for a foreign form id.
+- [ ] **T06 Editor canvas.** `/forms/[id]` layout with tabs (Edit, Share, Results, Settings), title heading, block list, inline editing of labels, help text, placeholders, options; reducer for all edits.
+  Check: every block type can be added (via `+`), edited and deleted.
+- [ ] **T07 Slash menu and block actions.** `/` command menu (cmdk), keyboard insert, duplicate, delete, required toggle, change type where compatible, drag and drop and keyboard reorder (dnd-kit).
+  Check: US2 criteria for the menu and reorder.
+- [ ] **T08 Autosave.** Debounced single-flight save queue, status pill, retry with backoff, server-side validation of the definition.
+  Check: rapid typing then reload loses nothing; offline shows "Not saved, retrying".
+- [ ] **T09 Publish, close, share.** Publish and "Publish changes", Draft / Published / Closed / Unpublished changes badges, close and reopen, Share tab with copy link and open.
+  Check: US3.
+
+**Phase 1 review:** review agent on the phase diff (owner scoping, validation, UI states). Fix findings, then demo to the human.
+
+## Phase 2. Respondent
+
+- [ ] **T10 Public form renderer.** `/f/[slug]` from `published`: field components for every block type, steps at page breaks with progress and Back, client validation with messages, thank-you screen, not-published and closed screens, mobile-first layout, keyboard and screen reader basics.
+  Check: US4 at 390 px and 1440 px; keyboard-only run.
+- [ ] **T11 Submit and views.** `submitResponse` server action (reload published, recompute visibility, validate, drop hidden, snapshots, honeypot), `recordView` once per browser session.
+  Check: a tampered request with an invalid choice id or a missing required answer is rejected; closed form rejects.
+
+## Phase 3. Results and settings
+
+- [ ] **T12 Results.** Stats (views, submissions, completion rate), submissions table with removed-question columns, detail drawer, delete submission with confirmation, empty state.
+  Check: US5 table criteria; numbers match the database.
+- [ ] **T13 CSV export.** Owner-only route handler using `toCsv`.
+  Check: file opens correctly in Google Sheets and Excel (Cyrillic and commas included).
+- [ ] **T14 Settings.** Thank-you title and message, close or reopen, delete form.
+  Check: changes show on the public form after save.
+
+**Phase 2-3 review:** review agent, fixes, human demo. P0 is complete after this review.
+
+## Phase 4. P1 extras (only after the P0 review)
+
+- [ ] **T15 Conditional logic.** "Show if" editor on a question (only earlier questions selectable), renderer and server already use `evaluateVisibility`; moving a block above its condition source removes the condition with a toast.
+  Check: US6.
+- [ ] **T16 Per-question summary.** Bars for choice and rating counts, answer counts for the rest, on the results page.
+  Check: counts match the table.
+- [ ] **T17 Embed.** `?embed=1` mode without page chrome, iframe snippet with copy button on the Share tab, framing headers from plan section 5.
+  Check: snippet works in a plain local HTML file.
+
+## Phase 5. Polish, quality, delivery
+
+- [ ] **T18 Landing and states.** Landing page, 404 and error pages, loading skeletons without layout shift, favicon and page titles.
+  Check: every route has a designed loading, empty and error state.
+- [ ] **T19 Demo seed.** `scripts/seed.ts`: demo account, three realistic example forms (feedback with logic, event registration with steps, job application), 15 to 40 responses each spread over the last weeks; idempotent reset.
+  Check: running it twice gives the same state.
+- [ ] **T20 End-to-end tests.** Playwright core journey and the foreign-form check (plan section 8), Chromium + WebKit, run against a production build on `formpad_test`.
+  Check: `pnpm test:e2e` green twice in a row.
+- [ ] **T21 CI.** GitHub Actions: install, typecheck, lint, unit, build, e2e with a Postgres 16 service.
+  Check: green run on GitHub.
+- [ ] **T22 Final review.** Fresh review agent on the whole codebase against spec and constitution; accessibility and performance pass (Lighthouse on the public form, mobile).
+  Check: no open high-severity findings; Lighthouse 90+ performance and accessibility.
+- [ ] **T23 Deploy.** Public GitHub repo, Vercel project in team "Asad" (region `fra1`), Neon database in Frankfurt (needs the account owner's approval), env variables, migrations in build, seed production, smoke test of the core journey on the live URL at desktop and phone width.
+  Check: the e2e journey passes against the live URL.
+- [ ] **T24 Hand-over.** README (what it is, how it works, features and why, what next, how to run locally, architecture), demo credentials, export of the AI agent session logs checked for secrets and private data, short delivery message.
+  Check: a person with only the README and the link can try everything.

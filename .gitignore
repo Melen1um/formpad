@@ -26,3 +26,4 @@ coverage/
 *.log
 .vercel
 *.pem
+/e2e/.auth/

@@ -29,7 +29,8 @@ export const auth = betterAuth({
     updateAge: 60 * 60 * 24,
   },
   rateLimit: {
-    enabled: process.env.NODE_ENV === "production",
+    // Off in development and in the end-to-end run, which signs in many times in a row.
+    enabled: process.env.NODE_ENV === "production" && process.env.DISABLE_RATE_LIMIT !== "1",
     storage: "database",
     modelName: "rateLimit",
   },

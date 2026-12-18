@@ -39,11 +39,11 @@ Every task ends with `pnpm typecheck && pnpm lint && pnpm test` green and the "C
 
 ## Phase 3. Results and settings
 
-- [ ] **T12 Results.** Stats (views, submissions, completion rate), submissions table with removed-question columns, detail drawer, delete submission with confirmation, empty state.
+- [x] **T12 Results.** Stats (views, submissions, completion rate), submissions table with removed-question columns, detail drawer, delete submission with confirmation, empty state.
   Check: US5 table criteria; numbers match the database.
-- [ ] **T13 CSV export.** Owner-only route handler using `toCsv`.
+- [x] **T13 CSV export.** Owner-only route handler using `toCsv`.
   Check: file opens correctly in Google Sheets and Excel (Cyrillic and commas included).
-- [ ] **T14 Settings.** Thank-you title and message, close or reopen, delete form.
+- [x] **T14 Settings.** Thank-you title and message, close or reopen, delete form.
   Check: changes show on the public form after save.
 
 **Phase 2-3 review:** review agent, fixes, human demo. P0 is complete after this review.

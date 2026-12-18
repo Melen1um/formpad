@@ -67,10 +67,11 @@ test("creator builds and publishes a form, a respondent answers, the creator see
   // 5. The creator sees the response and can export it.
   const resultsUrl = formUrl.replace(/\/edit$/, "/results");
   await page.goto(resultsUrl);
+  await expect(page.getByText("1 of 1 answered").first()).toBeVisible();
+  await page.getByRole("link", { name: "Responses (1)" }).click();
   const table = page.getByRole("table");
   await expect(table.getByText("Ravi Respondent")).toBeVisible();
   await expect(table.getByText("Engineering")).toBeVisible();
-  await expect(page.getByText("Responses", { exact: true }).first()).toBeVisible();
 
   const csv = await page.request.get(resultsUrl + "/export");
   expect(csv.status()).toBe(200);

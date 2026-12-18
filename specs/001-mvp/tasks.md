@@ -52,7 +52,7 @@ Every task ends with `pnpm typecheck && pnpm lint && pnpm test` green and the "C
 
 - [x] **T15 Conditional logic.** "Show if" editor on a question (only earlier questions selectable), renderer and server already use `evaluateVisibility`; moving a block above its condition source removes the condition with a toast.
   Check: US6.
-- [ ] **T16 Per-question summary.** Bars for choice and rating counts, answer counts for the rest, on the results page.
+- [x] **T16 Per-question summary.** Bars for choice and rating counts, answer counts for the rest, on the results page.
   Check: counts match the table.
 - [ ] **T17 Embed.** `?embed=1` mode without page chrome, iframe snippet with copy button on the Share tab, framing headers from plan section 5.
   Check: snippet works in a plain local HTML file.

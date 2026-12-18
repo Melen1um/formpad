@@ -5,15 +5,24 @@ import { buttonClass } from "@/components/ui/button";
 import { ExportMenu } from "@/features/results/export-menu";
 import { ResponsesTable } from "@/features/results/responses-table";
 import { Stats } from "@/features/results/stats";
-import { buildResultsTable, completionRate } from "@/lib/forms/results";
+import { Summary } from "@/features/results/summary";
+import { cn } from "@/lib/cn";
+import { buildResultsTable, completionRate, summarize } from "@/lib/forms/results";
 import { formatDateTime, timeAgo } from "@/lib/time";
 import { getForm, listSubmissions } from "@/server/forms";
 import { requireUser } from "@/server/session";
 
 export const metadata: Metadata = { title: "Results" };
 
-export default async function ResultsPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+export default async function ResultsPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ view?: string }>;
+}) {
+  const [{ id }, { view }] = await Promise.all([params, searchParams]);
+  const showSummary = view !== "responses";
   const user = await requireUser(`/forms/${id}/results`);
   const form = await getForm(user.id, id);
   if (!form) notFound();
@@ -40,11 +49,34 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
         ]}
       />
 
-      <div className="mt-8 mb-4 flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-[24px] font-semibold">Responses</h1>
+      <div className="mt-8 mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="sr-only">Results</h1>
         {submissions.length > 0 ? (
-          <ExportMenu formId={id} />
-        ) : null}
+          <nav aria-label="Results view" className="inline-flex rounded-full border border-line-strong bg-paper p-1">
+            {[
+              { key: "summary", label: "Summary", href: `/forms/${id}/results` },
+              { key: "responses", label: `Responses (${submissions.length})`, href: `/forms/${id}/results?view=responses` },
+            ].map((tab) => {
+              const active = (tab.key === "summary") === showSummary;
+              return (
+                <Link
+                  key={tab.key}
+                  href={tab.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
+                    active ? "bg-ink text-white" : "text-muted hover:text-ink",
+                  )}
+                >
+                  {tab.label}
+                </Link>
+              );
+            })}
+          </nav>
+        ) : (
+          <h2 className="text-[24px] font-semibold">Responses</h2>
+        )}
+        {submissions.length > 0 ? <ExportMenu formId={id} /> : null}
       </div>
 
       {submissions.length === 0 ? (
@@ -59,6 +91,8 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
             {form.published ? "Share the form" : "Publish and share"}
           </Link>
         </section>
+      ) : showSummary ? (
+        <Summary items={summarize(definition, submissions)} responsesHref={`/forms/${id}/results?view=responses`} />
       ) : (
         <ResponsesTable
           formId={id}

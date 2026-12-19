@@ -16,7 +16,7 @@ How we build what `spec.md` describes. Versions are the current stable releases 
 | Command menu | cmdk inside a Radix popover | Filtering and keyboard navigation with correct ARIA | |
 | Feedback | sonner toasts | Small, accessible | |
 | Tests | Vitest (pure logic), Playwright (end to end) | Fast unit loop plus one real-browser journey | |
-| Hosting | Vercel (team "Asad", region `fra1`) + Neon Postgres (`aws-eu-central-1`, Frankfurt) | Git push deploys, preview URLs, database next to the functions, EU | Own VPS: more ops for no gain here |
+| Hosting | Vercel (region `fra1`) + Neon Postgres (`aws-eu-central-1`, Frankfurt) | Zero-ops deploys, preview URLs, database next to the functions, EU | Own VPS: more ops for no gain here |
 | CI | GitHub Actions with a Postgres service | Typecheck, lint, unit, build and e2e on every push | |
 
 Package manager: pnpm. Node 22.

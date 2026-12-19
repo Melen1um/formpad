@@ -2,8 +2,8 @@
 
 Forms that feel like writing a document. A simplified Tally-style form builder, built as a working MVP.
 
-**Live:** LIVE_URL
-**Demo account:** `demo@formpad.app` / `DEMO_PASSWORD_HERE` (or press "Try the demo account" on the sign-in page). You can also create your own account in a few seconds.
+**Live:** https://formpad-app.vercel.app
+**Demo account:** press **Try the demo account** on the sign-in page (one click, no password), or create your own account in a few seconds. Everyone shares the demo account, so its password and profile cannot be changed, and **Restore example forms** on its dashboard brings the examples back.
 
 ![The editor](public/shots/editor.png)
 
@@ -61,7 +61,7 @@ The code was written by an AI agent (Claude Code); my job was to set the directi
 1. **Spec first.** [`specs/`](specs) holds the constitution (rules), the spec (what and why, with acceptance criteria), the plan (how) and the task list. Every commit names its task.
 2. **Agent configuration.** [`CLAUDE.md`](CLAUDE.md) tells the agent what to read, the code rules and the definition of done.
 3. **Independent reviews.** After P0 and again at the end, a separate review agent with a fresh context read the code against the spec. The first review found an open redirect (`/\t/evil.com`), an autosave gap on in-app navigation and a publish race. The final review found a second redirect variant (`/.//evil.com`), an autosave queue disabled by React StrictMode in development, and embeds that grew but never shrank. Each review's findings were fixed in one commit with tests.
-4. **Verification.** 73 unit tests for the form logic and autosave queue; Playwright end-to-end tests of the full journey in Chromium, WebKit and on an iPhone viewport; Lighthouse on mobile: performance 94-95, accessibility 100, best practices 100, layout shift 0.
+4. **Verification.** 73 unit tests for the form logic and autosave queue; Playwright end-to-end tests of the full journey in Chromium, WebKit and on an iPhone viewport; the same suite runs against the live site (`pnpm test:live`). Lighthouse on the live site, mobile profile: performance 96-99, accessibility 100, best practices 100, layout shift 0.
 
 Session logs of the agent are in [`docs/agent-logs`](docs/agent-logs).
 
@@ -94,7 +94,10 @@ Checks:
 ```bash
 pnpm typecheck && pnpm lint && pnpm test
 createdb formpad_test && pnpm test:e2e   # production build on port 3100, separate database
+LIVE_URL=https://formpad-app.vercel.app pnpm test:live   # smoke run on a deployment, signs up throwaway accounts
 ```
+
+Deploy: a Vercel project with a Neon database from the Vercel Marketplace (it sets `DATABASE_URL` and `DATABASE_URL_UNPOOLED`), plus `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `DEMO_EMAIL` and `DEMO_PASSWORD`. The build command `pnpm build:vercel` applies migrations before `next build`; run `pnpm db:seed` once against the new database for the demo account.
 
 ## Project layout
 

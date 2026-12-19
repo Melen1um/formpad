@@ -95,4 +95,13 @@ test("the demo account opens with example forms", async ({ page }) => {
   await expect(page).toHaveURL(/\/forms$/);
   await expect(page.getByRole("link", { name: "How was your order?" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Job application: Frontend Developer" })).toBeVisible();
+
+  // Everyone shares this account, so its password cannot be changed.
+  const origin = new URL(page.url()).origin;
+  const change = await page.request.post("/api/auth/change-password", {
+    headers: { Origin: origin },
+    data: { currentPassword: process.env.DEMO_PASSWORD ?? "demo-password-for-tests", newPassword: "taken-over-123" },
+  });
+  expect(change.status()).toBe(403);
+  expect(await change.text()).toContain("demo account cannot be changed");
 });

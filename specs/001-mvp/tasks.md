@@ -65,11 +65,11 @@ Every task ends with `pnpm typecheck && pnpm lint && pnpm test` green and the "C
   Check: running it twice gives the same state.
 - [x] **T20 End-to-end tests.** Playwright core journey and the foreign-form check (plan section 8), Chromium + WebKit, run against a production build on `formpad_test`.
   Check: `pnpm test:e2e` green twice in a row.
-- [ ] **T21 CI.** GitHub Actions: install, typecheck, lint, unit, build, e2e with a Postgres 16 service.
+- [x] **T21 CI.** GitHub Actions: install, typecheck, lint, unit, build, e2e with a Postgres 16 service.
   Check: green run on GitHub.
 - [x] **T22 Final review.** Fresh review agent on the whole codebase against spec and constitution; accessibility and performance pass (Lighthouse on the public form, mobile).
   Check: no open high-severity findings; Lighthouse 90+ performance and accessibility.
-- [ ] **T23 Deploy.** Public GitHub repo, Vercel project in team "Asad" (region `fra1`), Neon database in Frankfurt (needs the account owner's approval), env variables, migrations in build, seed production, smoke test of the core journey on the live URL at desktop and phone width.
+- [x] **T23 Deploy.** Public GitHub repo, Vercel project (region `fra1`), Neon database in Frankfurt (needs the account owner's approval), env variables, migrations in build, seed production, smoke test of the core journey on the live URL at desktop and phone width.
   Check: the e2e journey passes against the live URL.
 - [ ] **T24 Hand-over.** README (what it is, how it works, features and why, what next, how to run locally, architecture), demo credentials, export of the AI agent session logs checked for secrets and private data, short delivery message.
   Check: a person with only the README and the link can try everything.

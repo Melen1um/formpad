@@ -1,6 +1,7 @@
 import "server-only";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { db } from "./db";
 import { account, rateLimit, session, user, verification } from "./db/schema";
@@ -17,6 +18,30 @@ function trustedOrigins(): string[] {
   if (process.env.VERCEL_BRANCH_URL) origins.push(`https://${process.env.VERCEL_BRANCH_URL}`);
   return [...new Set(origins.filter((origin): origin is string => Boolean(origin)))];
 }
+
+/**
+ * The demo account is shared by everyone who presses "Try the demo account", so nobody
+ * may change its password, email or profile, delete it or sign the others out.
+ */
+const DEMO_LOCKED_PATHS = new Set([
+  "/change-password",
+  "/set-password",
+  "/change-email",
+  "/update-user",
+  "/delete-user",
+  "/revoke-session",
+  "/revoke-sessions",
+  "/revoke-other-sessions",
+]);
+
+const protectDemoAccount = createAuthMiddleware(async (ctx) => {
+  const demoEmail = process.env.DEMO_EMAIL;
+  if (!demoEmail || !DEMO_LOCKED_PATHS.has(ctx.path)) return;
+  const session = await getSessionFromCtx(ctx);
+  if (session?.user.email === demoEmail) {
+    throw new APIError("FORBIDDEN", { message: "The demo account cannot be changed." });
+  }
+});
 
 export const auth = betterAuth({
   appName: "Formpad",
@@ -42,5 +67,6 @@ export const auth = betterAuth({
     modelName: "rateLimit",
   },
   trustedOrigins: trustedOrigins(),
+  hooks: { before: protectDemoAccount },
   plugins: [nextCookies()],
 });

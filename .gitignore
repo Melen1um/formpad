@@ -27,3 +27,4 @@ coverage/
 .vercel
 *.pem
 /e2e/.auth/
+.env*

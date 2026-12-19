@@ -5,15 +5,22 @@ import { nextCookies } from "better-auth/next-js";
 import { db } from "./db";
 import { account, rateLimit, session, user, verification } from "./db/schema";
 
+// On Vercel the production address is known even when BETTER_AUTH_URL is not set.
+const productionUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : undefined;
+const baseURL = process.env.BETTER_AUTH_URL || productionUrl;
+
 function trustedOrigins(): string[] {
-  const origins = [process.env.BETTER_AUTH_URL];
+  const origins = [baseURL, productionUrl];
   if (process.env.VERCEL_URL) origins.push(`https://${process.env.VERCEL_URL}`);
   if (process.env.VERCEL_BRANCH_URL) origins.push(`https://${process.env.VERCEL_BRANCH_URL}`);
-  return origins.filter((origin): origin is string => Boolean(origin));
+  return [...new Set(origins.filter((origin): origin is string => Boolean(origin)))];
 }
 
 export const auth = betterAuth({
   appName: "Formpad",
+  baseURL,
   database: drizzleAdapter(db, {
     provider: "pg",
     schema: { user, session, account, verification, rateLimit },

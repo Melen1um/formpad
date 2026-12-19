@@ -71,5 +71,5 @@ Every task ends with `pnpm typecheck && pnpm lint && pnpm test` green and the "C
   Check: no open high-severity findings; Lighthouse 90+ performance and accessibility.
 - [x] **T23 Deploy.** Public GitHub repo, Vercel project (region `fra1`), Neon database in Frankfurt (needs the account owner's approval), env variables, migrations in build, seed production, smoke test of the core journey on the live URL at desktop and phone width.
   Check: the e2e journey passes against the live URL.
-- [ ] **T24 Hand-over.** README (what it is, how it works, features and why, what next, how to run locally, architecture), demo credentials, export of the AI agent session logs checked for secrets and private data, short delivery message.
+- [x] **T24 Documentation.** README (what it is, how it works, features and why, what next, how to run locally, architecture), demo access, export of the AI agent session logs checked for secrets and private data.
   Check: a person with only the README and the link can try everything.

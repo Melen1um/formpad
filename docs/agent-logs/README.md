@@ -1,0 +1,37 @@
+# Agent session logs
+
+Formpad was built in one Claude Code session (Claude Opus, desktop app). The session was in Russian; this page summarises it in English.
+
+| File | What it is |
+| --- | --- |
+| [`main-session.md`](main-session.md) | The main session from the first message: the human's messages, the agent's messages and the tools it called. |
+| [`review-1-p0.md`](review-1-p0.md) | A separate review agent with a fresh context, after the core (P0) was done. Its brief and its report. |
+| [`review-2-final.md`](review-2-final.md) | A second fresh review agent at the end, on everything changed after the first review. |
+
+How they were made: exported from the session's JSONL files with a small script. Left out: the agent's internal reasoning, tool outputs (file contents, command output) and system context. Paths, account and team names, a few words about the author's other work and all secret values are replaced with `<...>`, `[redacted]` or `[secret]`. Every message was kept; none was edited.
+
+## How the work was directed
+
+The human's messages, translated:
+
+1. *Study the brief. What do you think? Can you do all of it properly?* The agent read the PDF, proposed scope and stack, and flagged that session logs have to be exported without private context.
+2. *Do we need GitHub?* and *I think I hit some limit on GitHub.* The agent checked the account and its limits (none blocking) and pointed out another public repository in the profile.
+3. *Let's first define everything spec-first (SDD): decide what and how, then start.* The agent wrote the constitution, spec, plan and task list in [`specs/`](../../specs) and the agent configuration in [`CLAUDE.md`](../../CLAUDE.md), and asked for approval and where to build.
+4. *Continue here.* Building started in the same session.
+5. *Yes, deploy it* (a public repository, Vercel and a Neon database). The agent created the repository and the Vercel project, then stopped: the database provider's terms had to be accepted by the human.
+6. *Accepted, continue.* The human accepted Neon's terms in a terminal the agent opened. While the agent worked, the human asked what exactly was being installed and what Neon is; the agent explained both before going on.
+
+## Timeline
+
+1. **Spec.** Scope split into P0 (must have), P1 (only after the P0 review) and P2 (described as next steps, not built). 24 tasks in 6 phases, each with a check.
+2. **P0 build** (T01 to T14, T18 to T21). Scaffold, database, auth with a demo account, the pure form domain module with unit tests, dashboard, document-style editor with the `/` menu, autosave and publishing, the public form, results, CSV, settings, demo data, end-to-end tests and CI. Every commit names its task.
+3. **Review 1.** A fresh agent reviewed P0 against the spec. Findings: an open redirect after sign-in (`/\t/evil.com`), lost edits when leaving the editor, endless retries on permanent save errors, a publish race, a slash inside "Yes/No" opening the menu, silent submit failures, accessibility gaps. All fixed in one commit with tests (`79d8234`).
+4. **P1 build** (T15 to T17). Conditional logic, a per-question summary, the embed snippet, the landing page with real screenshots.
+5. **Review 2.** A second fresh agent reviewed everything after `79d8234`. Findings: a second redirect variant (`/.//evil.com`), autosave switched off by React StrictMode in development, embeds that never shrank, the snippet blocked on local HTML files, conditions left invalid after a question type change, summary counts lost on renamed options. All fixed with tests (`300a737`).
+6. **Deploy** (T23). Public repository, Vercel in Frankfurt, Neon in Frankfurt, migrations during the build, demo data seeded. The end-to-end suite ran against the live site (7 of 7), throwaway test accounts were removed afterwards. Hardening found at the end: the shared demo account cannot change its password or profile.
+
+## Final checks
+
+- 73 unit tests, 9 end-to-end tests locally (Chromium, WebKit, iPhone), 7 against the live site, CI green.
+- Lighthouse on the live site, mobile profile: performance 96 to 99, accessibility 100, best practices 100, layout shift 0.
+- The design detector used in the session reports no findings on `src/`.

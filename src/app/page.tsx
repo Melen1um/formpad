@@ -12,8 +12,21 @@ import phoneShot from "../../public/shots/respondent-phone.png";
 import resultsShot from "../../public/shots/results.png";
 import slashShot from "../../public/shots/slash-menu.png";
 
+const TITLE = "Formpad: forms that feel like writing a document";
+const DESCRIPTION = "Type a question, press Enter, publish, share one link and read every answer in one table.";
+
 export const metadata: Metadata = {
-  title: { absolute: "Formpad: forms that feel like writing a document" },
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
+  openGraph: {
+    type: "website",
+    siteName: "Formpad",
+    url: "/",
+    title: TITLE,
+    description: DESCRIPTION,
+    images: [{ url: "/shots/og.png", width: 1200, height: 630, alt: "The Formpad editor with a registration form" }],
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export default async function Home() {

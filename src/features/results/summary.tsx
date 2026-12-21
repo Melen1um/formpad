@@ -34,7 +34,7 @@ export function Summary({ items, responsesHref }: { items: QuestionSummary[]; re
                 // Share of the people who answered this question (several boxes can be ticked).
                 const share = percent(row.count, item.answered);
                 return (
-                  <li key={row.label} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 sm:grid-cols-[minmax(0,220px)_1fr_auto]">
+                  <li key={row.label} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 sm:grid-cols-[minmax(0,220px)_1fr_88px]">
                     <span className="truncate text-sm text-ink">{row.label}</span>
                     <span className="order-3 col-span-2 h-2 overflow-hidden rounded-full bg-canvas sm:order-none sm:col-span-1" aria-hidden="true">
                       <span className="block h-full rounded-full bg-accent" style={{ width: `${share}%` }} />

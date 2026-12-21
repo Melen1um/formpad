@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { BlockType } from "@/lib/forms/schema";
 import { BlockPicker, filterBlockTypes, pickerKeyDown } from "./block-picker";
 import { useRequestFocus } from "./focus";
@@ -19,12 +19,19 @@ export function Composer() {
   const [text, setText] = useState("");
   const [active, setActive] = useState(0);
   const [dismissed, setDismissed] = useState<number | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   const slash = findCommand(text);
   const open = slash >= 0 && slash !== dismissed;
   const prefix = open ? text.slice(0, slash) : text;
   const query = open ? text.slice(slash + 1) : "";
   const types = useMemo(() => (open ? filterBlockTypes(query) : []), [open, query]);
+
+  // This line sits at the end of the form, often at the bottom edge of the screen.
+  // Scroll just enough to show the whole menu, not only its first row.
+  useEffect(() => {
+    if (open) panelRef.current?.scrollIntoView({ block: "nearest" });
+  }, [open]);
 
   function add(type: BlockType, label: string) {
     const { block, focus } = buildBlock(type, label);
@@ -69,7 +76,7 @@ export function Composer() {
             add("short_text", text);
           }
         }}
-        placeholder="Type a question, or press / to choose a block"
+        placeholder="Type a question or press / for a block"
         aria-label="Add a block"
         role="combobox"
         aria-expanded={open}
@@ -81,7 +88,10 @@ export function Composer() {
         maxLength={500}
       />
       {open ? (
-        <div className="absolute top-full left-0 z-20 mt-1 w-[min(340px,100%)] rounded-[14px] border border-line bg-paper shadow-[var(--shadow-pop)]">
+        <div
+          ref={panelRef}
+          className="absolute top-full left-0 z-20 mt-1 w-[min(340px,100%)] scroll-mb-4 rounded-[14px] border border-line bg-paper shadow-[var(--shadow-pop)]"
+        >
           {prefix.trim() ? (
             <p className="border-b border-line px-3.5 py-2 text-[13px] text-muted">
               Adds <span className="font-medium text-ink">&ldquo;{prefix.trim()}&rdquo;</span> as

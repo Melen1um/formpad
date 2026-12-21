@@ -35,7 +35,7 @@ Priorities: **P0** is the MVP and must be finished and polished. **P1** is built
    - Reorder blocks by drag and drop and by keyboard; duplicate; delete.
    - Autosave with a visible "Saving / Saved" state. No save button.
 4. **Publish**: drafts and published versions are separate. Publish makes the current draft live; later edits show "Unpublished changes" until published again. A form can be closed to stop new responses and reopened.
-5. **Share**: public link with copy button and "open" link.
+5. **Share**: public link with copy button and "open" link. Link previews in chats show the form's own title and intro text.
 6. **Public form**: renders the published version at `/f/{slug}`; page breaks become steps with a progress indicator; client and server validation with clear messages; thank-you screen; friendly screens for closed or missing forms; basic bot protection (honeypot).
 7. **Results**: views, submissions and completion rate; a table of submissions (newest first) with a detail view; delete a submission; CSV export.
 8. **Settings**: thank-you title and message; close or reopen the form.
@@ -64,7 +64,7 @@ Payments, subscriptions, pricing plans (out of scope).
 
 **US2. Create and edit a form**
 - When I click "New form", a form is created and the editor opens with the title focused.
-- When I type `/` on an empty line, a menu of block types opens; typing filters it; Enter inserts the highlighted block; Esc closes it.
+- When I type `/` on an empty line, a menu of block types opens and is fully visible, also at the bottom of the screen; typing filters it; Enter inserts the highlighted block; Esc closes it.
 - When I change anything, the status shows "Saving" and then "Saved" within about a second; reloading the page shows my changes.
 - When I drag a block (or use the move up/down actions), the order changes and is saved.
 - A choice question always keeps at least one option; deleting the last option is not possible.

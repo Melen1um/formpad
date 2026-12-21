@@ -30,8 +30,10 @@ The human's messages, translated:
 5. **Review 2.** A second fresh agent reviewed everything after `79d8234`. Findings: a second redirect variant (`/.//evil.com`), autosave switched off by React StrictMode in development, embeds that never shrank, the snippet blocked on local HTML files, conditions left invalid after a question type change, summary counts lost on renamed options. All fixed with tests (`300a737`).
 6. **Deploy** (T23). Public repository, Vercel in Frankfurt, Neon in Frankfurt, migrations during the build, demo data seeded. The end-to-end suite ran against the live site (7 of 7), throwaway test accounts were removed afterwards. Hardening found at the end: the shared demo account cannot change its password or profile.
 
+7. **Recheck before release** (T25, T26), 22 December. The human asked to check everything again and finish it. The agent reran all checks, walked through the product on a desktop and a phone, and fixed what it found: the `/` menu opened mostly below the edge of the screen, "page break" was not found in the menu, the public link field collapsed on a phone, summary bars had slightly different scales, and link previews showed Formpad's text instead of the form's. One end-to-end test typed into the wrong field after a validation error; the form was right, the test now waits for the focus. This pass ran in another session that also contains unrelated private work, so it is summarised here and not exported.
+
 ## Final checks
 
-- 73 unit tests, 9 end-to-end tests locally (Chromium, WebKit, iPhone), 7 against the live site, CI green.
+- 75 unit tests, 12 end-to-end tests locally (Chromium, WebKit, iPhone), 9 against the live site, CI green.
 - Lighthouse on the live site, mobile profile: performance 96 to 99, accessibility 100, best practices 100, layout shift 0.
 - The design detector used in the session reports no findings on `src/`.

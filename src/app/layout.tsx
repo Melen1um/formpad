@@ -15,7 +15,11 @@ const geologica = Geologica({
   weight: ["500", "600", "700"],
 });
 
+// Absolute address for link previews; on Vercel Next.js falls back to the deployment URL.
+const siteUrl = process.env.BETTER_AUTH_URL;
+
 export const metadata: Metadata = {
+  metadataBase: siteUrl ? new URL(siteUrl) : undefined,
   title: { default: "Formpad", template: "%s | Formpad" },
   description: "Forms that feel like writing a document. Build, share, collect answers.",
 };

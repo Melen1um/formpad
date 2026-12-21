@@ -49,6 +49,8 @@ test("creator builds and publishes a form, a respondent answers, the creator see
 
   await respondent.getByRole("button", { name: "Next" }).click();
   await expect(respondent.getByText("This question is required")).toBeVisible();
+  // The form moves focus to the first problem; type only after that.
+  await expect(respondent.getByLabel(/Your name/)).toBeFocused();
 
   await respondent.getByLabel(/Your name/).fill("Ravi Respondent");
   await respondent.getByLabel("Work email").fill("not-an-email");

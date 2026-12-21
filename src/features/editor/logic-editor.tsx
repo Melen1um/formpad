@@ -85,7 +85,7 @@ export function LogicEditor({ block, condition }: { block: QuestionBlock; condit
               : { blockId: next.id, operator: "is_answered" },
           );
         }}
-        className={cn(control, "min-w-0 flex-1 sm:max-w-[260px]")}
+        className={cn(control, "min-w-0 basis-full sm:max-w-[260px] sm:flex-1 sm:basis-0")}
       >
         {sources.map((s) => (
           <option key={s.id} value={s.id}>

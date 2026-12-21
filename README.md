@@ -61,7 +61,7 @@ The code, the spec and the tests were written by an AI agent (Claude Code). My p
 1. **Spec first.** [`specs/`](specs) holds the constitution (rules), the spec (what and why, with acceptance criteria), the plan (how) and the task list. Every commit names its task.
 2. **Agent configuration.** [`CLAUDE.md`](CLAUDE.md) tells the agent what to read, the code rules and the definition of done.
 3. **Independent reviews.** After P0 and again at the end, a separate review agent with a fresh context read the code against the spec. The first review found an open redirect (`/\t/evil.com`), an autosave gap on in-app navigation and a publish race. The final review found a second redirect variant (`/.//evil.com`), an autosave queue disabled by React StrictMode in development, and embeds that grew but never shrank. Each review's findings were fixed in one commit with tests.
-4. **Verification.** 73 unit tests for the form logic and autosave queue; Playwright end-to-end tests of the full journey in Chromium, WebKit and on an iPhone viewport; the same suite runs against the live site (`pnpm test:live`). Lighthouse on the live site, mobile profile: performance 96-99, accessibility 100, best practices 100, layout shift 0.
+4. **Verification.** 75 unit tests for the form logic and autosave queue; Playwright end-to-end tests of the full journey and of a small screen in Chromium, WebKit and on an iPhone viewport; the same suite runs against the live site (`pnpm test:live`). Lighthouse on the live site, mobile profile: performance 96-99, accessibility 100, best practices 100, layout shift 0.
 
 Session logs, with an English summary of how the work was directed, are in [`docs/agent-logs`](docs/agent-logs).
 

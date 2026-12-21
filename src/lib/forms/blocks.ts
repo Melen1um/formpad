@@ -1,5 +1,5 @@
 import { customAlphabet } from "nanoid";
-import { isTextLike, type Block, type BlockType, type ChoiceOption, type FormDefinition } from "./schema";
+import { isQuestion, isTextLike, type Block, type BlockType, type ChoiceOption, type FormDefinition } from "./schema";
 
 const alphabet = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 /** Short random id for blocks and options. */
@@ -101,7 +101,7 @@ export const BLOCK_META: Record<BlockType, BlockMeta> = {
     name: "New page",
     hint: "Splits the form into steps",
     group: "layout",
-    keywords: ["page", "step", "break", "next"],
+    keywords: ["page break", "step", "break", "next"],
   },
 };
 
@@ -224,4 +224,19 @@ export function emptyDefinition(title = ""): FormDefinition {
 export function displayLabel(label: string, fallback = "Untitled question"): string {
   const trimmed = label.trim();
   return trimmed.length > 0 ? trimmed : fallback;
+}
+
+/** The text a creator put before the first question, shortened for link previews. */
+export function formIntro(definition: FormDefinition, max = 160): string {
+  const firstQuestion = definition.blocks.findIndex(isQuestion);
+  const lead = firstQuestion < 0 ? definition.blocks : definition.blocks.slice(0, firstQuestion);
+  const text = lead
+    .flatMap((block) => (block.type === "paragraph" ? [block.text] : []))
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 3);
+  const space = cut.lastIndexOf(" ");
+  return `${space > 0 ? cut.slice(0, space) : cut}...`;
 }

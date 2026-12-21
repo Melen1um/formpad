@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
+import { cache } from "react";
 import { EmbedResizer } from "@/features/public-form/embed-resizer";
 import { FormRenderer } from "@/features/public-form/form-renderer";
 import { Notice, PublicShell } from "@/features/public-form/public-shell";
+import { formIntro } from "@/lib/forms/blocks";
 import { getPublicForm } from "@/server/forms";
+
+// The title, the preview text and the page read the same form: one query per request.
+const loadForm = cache(getPublicForm);
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -10,15 +15,27 @@ type Props = {
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const form = await getPublicForm((await params).slug);
+  const form = await loadForm((await params).slug);
+  // Link previews show the form itself, not Formpad.
   const title = form?.definition?.title.trim() || "Form";
-  return { title: { absolute: title }, robots: { index: false, follow: false } };
+  const description = !form?.definition
+    ? "This form is not available."
+    : form.isClosed
+      ? "This form is closed."
+      : formIntro(form.definition) || "Fill in this form online.";
+  return {
+    title: { absolute: title },
+    description,
+    openGraph: { type: "website", title, description },
+    twitter: { card: "summary" },
+    robots: { index: false, follow: false },
+  };
 }
 
 export default async function PublicFormPage({ params, searchParams }: Props) {
   const [{ slug }, { embed }] = await Promise.all([params, searchParams]);
   const embedded = embed === "1";
-  const form = await getPublicForm(slug);
+  const form = await loadForm(slug);
 
   if (!form) {
     return (

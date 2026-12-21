@@ -73,3 +73,10 @@ Every task ends with `pnpm typecheck && pnpm lint && pnpm test` green and the "C
   Check: the e2e journey passes against the live URL.
 - [x] **T24 Documentation.** README (what it is, how it works, features and why, what next, how to run locally, architecture), demo access, export of the AI agent session logs checked for secrets and private data.
   Check: a person with only the README and the link can try everything.
+
+## Phase 6. Recheck before release
+
+- [x] **T25 Fixes from a full walk through the product.** The `/` menu scrolls into view when the add line is at the bottom of the screen; "page break" is found in the menu; the public link field keeps its height on a phone; summary bars share one scale; the condition row fits a phone; the core e2e test waits for the focus move after a validation error (it could type into the wrong field).
+  Check: `small-screen.spec.ts` green in Chromium, WebKit and on an iPhone viewport; the core journey green ten times in a row.
+- [x] **T26 Link previews.** Public forms show their own title and intro text in chats, the landing page has a preview image.
+  Check: meta tags on the live site; unit tests for the intro text.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, type KeyboardEvent, type MouseEvent } from "react";
 import { Icon } from "@/components/ui/icon";
 import { BLOCK_META, BLOCK_ORDER, GROUP_LABEL, filterBlockTypes, type BlockGroup } from "@/lib/forms/blocks";
 
@@ -64,6 +64,18 @@ export function BlockPicker({
   className?: string;
 }) {
   const listRef = useRef<HTMLUListElement>(null);
+  const pointer = useRef<{ x: number; y: number } | null>(null);
+
+  /**
+   * Browsers also send mousemove when the list opens or scrolls under a resting pointer.
+   * That must not change the highlighted block, or Enter would insert the wrong one.
+   */
+  function pointerMoved({ screenX: x, screenY: y }: MouseEvent): boolean {
+    const last = pointer.current;
+    pointer.current = { x, y };
+    return last !== null && (last.x !== x || last.y !== y);
+  }
+
   const showGroups = types.length === BLOCK_ORDER.length;
   const grouped = useMemo(() => {
     const groups: { group: BlockGroup | null; items: { type: BlockType; index: number }[] }[] = [];
@@ -88,7 +100,7 @@ export function BlockPicker({
   }
 
   return (
-    <ul ref={listRef} id={id} role="listbox" aria-label="Block types" className={cn("max-h-80 overflow-y-auto p-1.5", className)}>
+    <ul ref={listRef} id={id} role="listbox" aria-label="Block types" className={cn("max-h-[min(20rem,45dvh)] overflow-y-auto p-1.5", className)}>
       {grouped.map(({ group, items }) => (
         <li key={group ?? "results"} role="presentation">
           {group ? (
@@ -107,7 +119,7 @@ export function BlockPicker({
                   role="option"
                   aria-selected={selected}
                   data-index={index}
-                  onMouseMove={() => !selected && onActiveChange(index)}
+                  onMouseMove={(event) => pointerMoved(event) && !selected && onActiveChange(index)}
                   onMouseDown={(event) => {
                     // Keep focus in the input that drives the picker.
                     event.preventDefault();

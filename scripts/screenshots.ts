@@ -80,6 +80,22 @@ async function main() {
   await mobile.screenshot({ path: `${out}/respondent-phone.png` });
   await phone.close();
 
+  // Link preview for the landing page: the headline next to the editor.
+  const card = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+  await card.goto(base);
+  await card.evaluate(() => {
+    const logo = document.querySelector("header a")!.outerHTML;
+    document.body.innerHTML = `
+      <div style="position:fixed;inset:0;background:#fff;overflow:hidden">
+        <div style="position:absolute;left:43px;top:40px;zoom:1.5">${logo}</div>
+        <h1 style="position:absolute;left:64px;top:196px;width:480px;font-size:64px;line-height:1.05;font-weight:600;letter-spacing:-0.03em">Forms that feel like writing a document</h1>
+        <img src="/shots/editor.png" alt="" style="position:absolute;left:592px;top:72px;width:980px;max-width:none;border:1px solid #d9dce1;border-radius:18px">
+      </div>`;
+  });
+  await card.waitForFunction(() => [...document.images].every((image) => image.complete && image.naturalWidth > 0));
+  await card.addStyleTag({ content: "nextjs-portal{display:none!important}" });
+  await card.screenshot({ path: `${out}/og.png` });
+
   await browser.close();
   console.log(`Screenshots saved to ${out}/`);
 }

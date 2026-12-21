@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cloneBlock, convertBlock, createBlock, filterBlockTypes, BLOCK_ORDER } from "./blocks";
+import { cloneBlock, convertBlock, createBlock, filterBlockTypes, formIntro, BLOCK_ORDER } from "./blocks";
 import { hasUnpublishedChanges, formStatus, stableStringify } from "./compare";
 import { csvCell, resultsToCsv, toCsv } from "./csv";
 import { computeVisibility, conditionProblems, getPages, sanitizeLogic, evaluateCondition } from "./logic";
@@ -333,12 +333,30 @@ describe("compare", () => {
   });
 });
 
+describe("link preview text", () => {
+  const text = (id: string, value: string) => ({ id, type: "paragraph" as const, text: value });
+
+  it("uses the text before the first question", () => {
+    expect(formIntro(def([text("a", " Two minutes,\n five questions. "), choice, text("b", "Later")]))).toBe(
+      "Two minutes, five questions.",
+    );
+    expect(formIntro(def([choice, text("b", "Later")]))).toBe("");
+  });
+
+  it("shortens long text at a word", () => {
+    const intro = formIntro(def([text("a", "word ".repeat(60))]), 40);
+    expect(intro.length).toBeLessThanOrEqual(40);
+    expect(intro).toMatch(/word\.\.\.$/);
+  });
+});
+
 describe("block picker search", () => {
   it("ranks names over keywords and ignores hints", () => {
     expect(filterBlockTypes("check")[0]).toBe("multi_choice");
     expect(filterBlockTypes("check")).not.toContain("email");
     expect(filterBlockTypes("ema")[0]).toBe("email");
     expect(filterBlockTypes("page")[0]).toBe("page_break");
+    expect(filterBlockTypes("page break")).toEqual(["page_break"]);
     expect(filterBlockTypes("rat")[0]).toBe("rating");
     expect(filterBlockTypes("zzz")).toEqual([]);
   });

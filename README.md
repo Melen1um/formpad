@@ -50,6 +50,7 @@ Browser
 - **One source of truth for form rules.** The same zod schemas and functions validate in the browser and on the server. The server never trusts the client: it reloads the published form, recomputes which questions are visible, validates every answer and stores a snapshot of each question's label, so results stay readable after edits.
 - **Owner scoping everywhere.** Every query for a form or a response filters by the signed-in owner; another user's form id answers 404 (covered by an end-to-end test).
 - **Autosave** sends one request at a time, retries network failures with backoff, stops and explains when retrying cannot help (deleted form, lost session), and flushes when you leave the editor.
+- **Reopening a form** always starts from the newest version: the browser may hand the editor an old copy of the page, so it is compared with what this tab saved last.
 - **Publishing** saves first, then copies the stored draft to the published version in one locked transaction.
 
 Stack: Next.js 16 (App Router, server actions), React 19, TypeScript, Tailwind CSS 4, Radix primitives, dnd-kit, Drizzle ORM, PostgreSQL (Neon), Better Auth, zod, Vitest, Playwright. Hosted on Vercel (Frankfurt) with Neon (Frankfurt).
@@ -61,7 +62,7 @@ The code, the spec and the tests were written by an AI agent (Claude Code). My p
 1. **Spec first.** [`specs/`](specs) holds the constitution (rules), the spec (what and why, with acceptance criteria), the plan (how) and the task list. Every commit names its task.
 2. **Agent configuration.** [`CLAUDE.md`](CLAUDE.md) tells the agent what to read, the code rules and the definition of done.
 3. **Independent reviews.** After P0 and again at the end, a separate review agent with a fresh context read the code against the spec. The first review found an open redirect (`/\t/evil.com`), an autosave gap on in-app navigation and a publish race. The final review found a second redirect variant (`/.//evil.com`), an autosave queue disabled by React StrictMode in development, and embeds that grew but never shrank. Each review's findings were fixed in one commit with tests.
-4. **Verification.** 75 unit tests for the form logic and autosave queue; Playwright end-to-end tests of the full journey and of a small screen in Chromium, WebKit and on an iPhone viewport; the same suite runs against the live site (`pnpm test:live`). Lighthouse on the live site, mobile profile: performance 95-99, accessibility 100, best practices 100, layout shift 0.
+4. **Verification.** 82 unit tests for the form logic, autosave and draft memory; Playwright end-to-end tests of the full journey, of a small screen and of layout stability in Chromium, WebKit and on an iPhone viewport; the same suite runs against the live site (`pnpm test:live`). Lighthouse on the live site, mobile profile: performance 95-99, accessibility 100, best practices 100, layout shift 0.
 
 Session logs, with an English summary of how the work was directed, are in [`docs/agent-logs`](docs/agent-logs).
 

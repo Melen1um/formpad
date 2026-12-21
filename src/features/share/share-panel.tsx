@@ -1,18 +1,11 @@
 "use client";
 
 import { faArrowUpRightFromSquare, faCode, faCopy } from "@fortawesome/free-solid-svg-icons";
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { useWorkspace } from "@/features/editor/workspace";
-
-const noSubscribe = () => () => {};
-
-/** The site origin in the browser, empty during server rendering. */
-export function useOrigin() {
-  return useSyncExternalStore(noSubscribe, () => window.location.origin, () => "");
-}
 
 export function copyText(text: string, done = "Copied") {
   navigator.clipboard.writeText(text).then(
@@ -21,10 +14,9 @@ export function copyText(text: string, done = "Copied") {
   );
 }
 
-export function SharePanel() {
+export function SharePanel({ origin }: { origin: string }) {
   const { slug, status, publish, setClosed, hasChanges, definition } = useWorkspace();
   const title = definition.title.trim() || "Form";
-  const origin = useOrigin();
   const [busy, setBusy] = useState(false);
   const url = `${origin}/f/${slug}`;
 
@@ -77,13 +69,13 @@ export function SharePanel() {
         <div className="mt-4 flex flex-col gap-2 sm:flex-row">
           <input
             readOnly
-            value={origin ? url : ""}
+            value={url}
             aria-label="Public link"
             onFocus={(event) => event.currentTarget.select()}
             className="h-11 w-full min-w-0 shrink-0 rounded-[var(--radius-control)] border border-line-strong bg-canvas px-3.5 font-medium text-ink outline-none focus-visible:border-accent sm:w-auto sm:flex-1 sm:shrink"
           />
           <div className="flex gap-2">
-            <Button variant="primary" size="lg" onClick={() => copyText(url, "Link copied")} disabled={!origin}>
+            <Button variant="primary" size="lg" onClick={() => copyText(url, "Link copied")}>
               <Icon icon={faCopy} />
               Copy link
             </Button>
@@ -106,9 +98,9 @@ export function SharePanel() {
           respondents never scroll inside a box.
         </p>
         <pre className="mt-4 max-h-56 overflow-auto rounded-[var(--radius-control)] bg-ink px-4 py-3.5 text-[12.5px] leading-relaxed whitespace-pre-wrap break-all text-white/90">
-          <code>{origin ? embedCode(origin, slug, title) : ""}</code>
+          <code>{embedCode(origin, slug, title)}</code>
         </pre>
-        <Button className="mt-3" onClick={() => copyText(embedCode(origin, slug, title), "Embed code copied")} disabled={!origin}>
+        <Button className="mt-3" onClick={() => copyText(embedCode(origin, slug, title), "Embed code copied")}>
           <Icon icon={faCode} />
           Copy embed code
         </Button>

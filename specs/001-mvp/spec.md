@@ -66,6 +66,7 @@ Payments, subscriptions, pricing plans (out of scope).
 - When I click "New form", a form is created and the editor opens with the title focused.
 - When I type `/` on an empty line, a menu of block types opens and is fully visible, also at the bottom of the screen; typing filters it; Enter inserts the highlighted block; Esc closes it.
 - When I change anything, the status shows "Saving" and then "Saved" within about a second; reloading the page shows my changes.
+- When I leave a form and open it again, from the list or with the Back button, I see my latest edits, also when the last autosave had not finished.
 - When I drag a block (or use the move up/down actions), the order changes and is saved.
 - A choice question always keeps at least one option; deleting the last option is not possible.
 
@@ -95,6 +96,7 @@ Payments, subscriptions, pricing plans (out of scope).
 ## 5. Success criteria
 - A visitor with the demo account can create, publish and submit a form in under 3 minutes without reading instructions.
 - The end-to-end test of the core journey passes against the deployed build.
+- Nothing jumps: no page moves when scripts load, placeholders take the same space as the content that replaces them, and buttons keep their place while I edit.
 - No console errors on any page; public form Lighthouse performance and accessibility of 90+ on mobile.
 - No request can read or change another user's forms or submissions (checked by tests and review).
 

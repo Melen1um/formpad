@@ -45,7 +45,7 @@ export default async function ResultsPage({
             value: rate === null ? "n/a" : `${Math.round(rate * 100)}%`,
             hint: "Responses per view",
           },
-          { label: "Last response", value: latest ? timeAgo(latest, now) : "None yet" },
+          { label: "Last response", value: latest ? timeAgo(latest, now, "narrow") : "None yet" },
         ]}
       />
 
@@ -62,6 +62,7 @@ export default async function ResultsPage({
                 <Link
                   key={tab.key}
                   href={tab.href}
+                  prefetch
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "rounded-full px-4 py-1.5 text-sm font-medium transition-colors",

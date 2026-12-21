@@ -24,7 +24,7 @@ export default defineConfig({
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
     { name: "webkit", use: { ...devices["Desktop Safari"] } },
-    { name: "iphone", use: { ...devices["iPhone 13"] }, testMatch: /respondent-mobile|small-screen/ },
+    { name: "iphone", use: { ...devices["iPhone 13"] }, testMatch: /respondent-mobile|small-screen|stability/ },
   ],
   webServer: {
     command: `pnpm build && pnpm start --port ${PORT}`,

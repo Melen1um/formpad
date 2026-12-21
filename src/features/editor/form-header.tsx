@@ -66,10 +66,11 @@ export function FormHeader() {
       <span className="hidden md:inline-flex">
         <StatusBadge status={status} />
       </span>
+      <SaveIndicator state={saveState} error={saveError} />
+      {/* Last in the row: it appears with the first edit and must not push anything. */}
       {status !== "draft" && hasChanges ? (
         <span className="hidden text-[13px] text-warning lg:inline">Unpublished changes</span>
       ) : null}
-      <SaveIndicator state={saveState} error={saveError} />
       <div className="ml-auto flex shrink-0 items-center gap-1.5">
         <Button variant="ghost" size="sm" onClick={onPreview} aria-label="Preview">
           <Icon icon={faArrowUpRightFromSquare} />
@@ -80,8 +81,12 @@ export function FormHeader() {
           size="sm"
           disabled={publishing || (status !== "draft" && !hasChanges)}
           onClick={onPublish}
+          aria-label={publishLabel}
+          // One width for every label, so the buttons next to it stay where they are.
+          className="min-w-[92px] sm:min-w-[124px]"
         >
-          {publishing ? "Publishing..." : publishLabel}
+          <span className="sm:hidden">{hasChanges ? "Publish" : publishLabel}</span>
+          <span className="max-sm:hidden">{publishing ? "Publishing..." : publishLabel}</span>
         </Button>
       </div>
     </div>
@@ -113,7 +118,7 @@ function SaveIndicator({ state, error }: { state: SaveState; error: string | nul
         <Icon icon={faCircleNotch} spin />
       )}
       {/* Phones show the icon only; the text stays available to screen readers. */}
-      <span className="max-sm:sr-only">{text}</span>
+      <span className="max-sm:sr-only sm:min-w-[54px]">{text}</span>
     </span>
   );
 }
@@ -138,6 +143,9 @@ export function FormTabs() {
             <li key={tab.slug}>
               <Link
                 href={href}
+                // Edit, Share and Settings show the form already in memory: load them ahead
+                // and switch at once. Results always come fresh, with their own placeholder.
+                prefetch={tab.slug === "results" ? null : true}
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "relative inline-flex h-11 items-center px-3 text-sm font-medium transition-colors",

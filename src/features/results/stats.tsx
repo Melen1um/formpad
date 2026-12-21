@@ -1,7 +1,9 @@
+import type { ReactNode } from "react";
+
 export function Stats({
   items,
 }: {
-  items: { label: string; value: string; hint?: string }[];
+  items: { label: string; value: ReactNode; hint?: string }[];
 }) {
   return (
     <dl className="grid grid-cols-2 overflow-hidden rounded-[var(--radius-panel)] border border-line bg-paper sm:grid-cols-4">
@@ -16,7 +18,7 @@ export function Stats({
           ].join(" ")}
         >
           <dt className="text-[13px] text-muted">{item.label}</dt>
-          <dd className="mt-1 font-display text-[26px] font-semibold tabular-nums">{item.value}</dd>
+          <dd className="mt-1 font-display text-[22px] leading-9 font-semibold whitespace-nowrap tabular-nums sm:text-[26px]">{item.value}</dd>
           {item.hint ? <dd className="text-[12px] text-faint">{item.hint}</dd> : null}
         </div>
       ))}

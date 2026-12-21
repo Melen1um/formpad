@@ -120,8 +120,9 @@ function Toolbar({
     <div
       className={cn(
         "flex items-center justify-end gap-2",
-        // Phones: shown under the active block. Desktop: appears with hover, focus or activity.
-        "mt-2 md:absolute md:top-2.5 md:right-2 md:mt-0",
+        // Phones: floats over the gap below the active block, so the text under it stays put.
+        // Desktop: appears in the corner with hover, focus or activity.
+        "absolute right-2 z-10 max-md:-bottom-[18px] max-md:rounded-full max-md:border max-md:border-line-strong max-md:bg-paper max-md:px-1 md:top-2.5",
         active
           ? "md:opacity-100"
           : "max-md:hidden md:opacity-0 md:group-focus-within/block:opacity-100 md:group-hover/block:opacity-100",

@@ -103,7 +103,7 @@ function prepareForPublishing(definition: FormDefinition): FormDefinition {
 }
 
 /** Publishes the stored draft. The editor saves everything first, then calls this. */
-export async function publishFormAction(id: string): Promise<ActionResult<{ published: FormDefinition }>> {
+export async function publishFormAction(id: string): Promise<ActionResult<{ published: FormDefinition; savedAt: string }>> {
   const user = await getCurrentUser();
   if (!user) return SIGNED_OUT;
   if (!formId.safeParse(id).success) return NOT_FOUND;
@@ -123,26 +123,29 @@ export async function publishFormAction(id: string): Promise<ActionResult<{ publ
   if ("error" in result) return { ok: false, error: result.error, code: "invalid" };
   revalidatePath("/forms");
   revalidatePath(`/forms/${id}`, "layout");
-  return { ok: true, published: result.definition };
+  return { ok: true, published: result.definition, savedAt: result.updatedAt.toISOString() };
 }
 
-export async function setClosedAction(id: string, closed: boolean): Promise<ActionResult> {
+export async function setClosedAction(id: string, closed: boolean): Promise<ActionResult<{ savedAt: string }>> {
   const user = await requireUser();
-  if (!formId.safeParse(id).success || !(await data.setClosed(user.id, id, closed))) return NOT_FOUND;
+  const savedAt = formId.safeParse(id).success ? await data.setClosed(user.id, id, closed) : null;
+  if (!savedAt) return NOT_FOUND;
   revalidatePath("/forms");
   revalidatePath(`/forms/${id}`, "layout");
-  return { ok: true };
+  return { ok: true, savedAt: savedAt.toISOString() };
 }
 
-export async function updateSettingsAction(id: string, input: unknown): Promise<ActionResult> {
+export async function updateSettingsAction(
+  id: string,
+  input: unknown,
+): Promise<ActionResult<{ savedAt: string }>> {
   const user = await requireUser();
   const parsed = formSettingsSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Check the length of the texts." };
-  if (!formId.safeParse(id).success || !(await data.updateSettings(user.id, id, parsed.data))) {
-    return NOT_FOUND;
-  }
+  const savedAt = formId.safeParse(id).success ? await data.updateSettings(user.id, id, parsed.data) : null;
+  if (!savedAt) return NOT_FOUND;
   revalidatePath(`/forms/${id}`, "layout");
-  return { ok: true };
+  return { ok: true, savedAt: savedAt.toISOString() };
 }
 
 export async function deleteSubmissionAction(id: string, submissionId: string): Promise<ActionResult> {

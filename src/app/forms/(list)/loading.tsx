@@ -1,20 +1,35 @@
-import { Skeleton } from "@/components/skeleton";
+import { faPlus } from "@fortawesome/free-solid-svg-icons";
+import { SkeletonButton, SkeletonText } from "@/components/skeleton";
+import { Icon } from "@/components/ui/icon";
 
+/** Same boxes as the page: see page.tsx and form-list.tsx. */
 export default function Loading() {
   return (
-    <div role="status" aria-label="Loading">
-      <div className="h-14 border-b border-line bg-paper" />
-      <main className="mx-auto w-full max-w-[880px] px-4 pt-10 pb-20 sm:px-8">
-        <Skeleton className="h-10 w-56" />
-        <div className="mt-8 overflow-hidden rounded-[var(--radius-panel)] border border-line bg-paper">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="border-b border-line px-5 py-4 last:border-b-0">
-              <Skeleton className="h-5 w-64" />
-              <Skeleton className="mt-2.5 h-4 w-40" />
-            </div>
-          ))}
+    <div role="status" aria-label="Loading your forms">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-[32px] font-semibold">Your forms</h1>
+          <p className="mt-1 text-sm">
+            <SkeletonText>4 forms</SkeletonText>
+          </p>
         </div>
-      </main>
+        <SkeletonButton>
+          <Icon icon={faPlus} />
+          New form
+        </SkeletonButton>
+      </div>
+      <div className="divide-y divide-line overflow-hidden rounded-[var(--radius-panel)] border border-line bg-paper">
+        {["Customer feedback", "Event registration", "Job application"].map((title) => (
+          <div key={title} className="px-4 py-4 sm:px-5">
+            <p className="truncate font-display text-[17px] font-semibold">
+              <SkeletonText>{title}</SkeletonText>
+            </p>
+            <p className="mt-1.5 flex min-h-[22px] items-center text-[13px]">
+              <SkeletonText>Live, 34 responses, edited today</SkeletonText>
+            </p>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

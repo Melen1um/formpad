@@ -80,3 +80,7 @@ Every task ends with `pnpm typecheck && pnpm lint && pnpm test` green and the "C
   Check: `small-screen.spec.ts` green in Chromium, WebKit and on an iPhone viewport; the core journey green ten times in a row.
 - [x] **T26 Link previews.** Public forms show their own title and intro text in chats, the landing page has a preview image.
   Check: meta tags on the live site; unit tests for the intro text.
+- [x] **T27 A reopened form shows the latest edits.** Found in the recheck: after editing a form, going back to the list and opening it again showed the version from before the edits, and the next autosave would have stored it. Fixed with `draft-memory.ts`.
+  Check: `stability.spec.ts` reopens a form from the list and with Back; unit tests for the memory.
+- [x] **T28 No layout shifts.** Embed code rendered on the server, text fields sized by CSS, placeholders with the size of the page, a header with fixed places, the block toolbar on a phone floats instead of opening a row, room for scrollbars is kept.
+  Check: `stability.spec.ts` compares every creator page with and without scripts in Chromium, WebKit and on an iPhone; `scrollbar.spec.ts` runs with visible scrollbars in CI.

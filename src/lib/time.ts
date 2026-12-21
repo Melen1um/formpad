@@ -1,4 +1,7 @@
-const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+const FORMATS = {
+  long: new Intl.RelativeTimeFormat("en", { numeric: "auto" }),
+  narrow: new Intl.RelativeTimeFormat("en", { numeric: "auto", style: "narrow" }),
+};
 const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ["year", 365 * 24 * 3600],
   ["month", 30 * 24 * 3600],
@@ -8,11 +11,11 @@ const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ["minute", 60],
 ];
 
-/** "5 minutes ago", "yesterday", "just now". */
-export function timeAgo(date: Date, now = new Date()): string {
+/** "5 minutes ago", "yesterday", "just now"; narrow: "5min ago". */
+export function timeAgo(date: Date, now = new Date(), style: keyof typeof FORMATS = "long"): string {
   const seconds = Math.round((date.getTime() - now.getTime()) / 1000);
   for (const [unit, size] of UNITS) {
-    if (Math.abs(seconds) >= size) return rtf.format(Math.round(seconds / size), unit);
+    if (Math.abs(seconds) >= size) return FORMATS[style].format(Math.round(seconds / size), unit);
   }
   return "just now";
 }

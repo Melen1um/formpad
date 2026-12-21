@@ -72,6 +72,7 @@ function FormListItem({ row }: { row: FormListRow }) {
       <div className="min-w-0 flex-1">
         <Link
           href={`/forms/${row.id}/edit`}
+          prefetch
           className="block truncate font-display text-[17px] font-semibold text-ink after:absolute after:inset-0 after:content-['']"
         >
           <span className={row.title.trim() ? undefined : "text-muted"}>{title}</span>

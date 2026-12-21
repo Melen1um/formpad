@@ -27,6 +27,7 @@ export default async function FormLayout({
         published: form.published,
         isClosed: form.isClosed,
         settings: form.settings,
+        updatedAt: form.updatedAt.toISOString(),
       }}
     >
       <div className="sticky top-0 z-30">

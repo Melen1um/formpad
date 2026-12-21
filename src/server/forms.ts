@@ -144,7 +144,7 @@ export async function publishDraft(
   ownerId: string,
   formId: string,
   prepare: (draft: FormDefinition) => { definition: FormDefinition } | { error: string },
-): Promise<{ definition: FormDefinition } | { error: string } | null> {
+): Promise<{ definition: FormDefinition; updatedAt: Date } | { error: string } | null> {
   if (!isUuid(formId)) return null;
   return db.transaction(async (tx) => {
     const [row] = await tx
@@ -155,7 +155,7 @@ export async function publishDraft(
     if (!row) return null;
     const prepared = prepare(row.draft);
     if ("error" in prepared) return prepared;
-    await tx
+    const [stored] = await tx
       .update(forms)
       .set({
         draft: prepared.definition,
@@ -163,33 +163,34 @@ export async function publishDraft(
         published: prepared.definition,
         publishedAt: new Date(),
       })
-      .where(eq(forms.id, formId));
-    return prepared;
+      .where(eq(forms.id, formId))
+      .returning({ updatedAt: forms.updatedAt });
+    return stored ? { ...prepared, ...stored } : null;
   });
 }
 
-export async function setClosed(ownerId: string, formId: string, closed: boolean): Promise<boolean> {
-  if (!isUuid(formId)) return false;
-  const result = await db
+export async function setClosed(ownerId: string, formId: string, closed: boolean): Promise<Date | null> {
+  if (!isUuid(formId)) return null;
+  const [row] = await db
     .update(forms)
     .set({ isClosed: closed })
     .where(and(eq(forms.id, formId), eq(forms.ownerId, ownerId)))
-    .returning({ id: forms.id });
-  return result.length > 0;
+    .returning({ updatedAt: forms.updatedAt });
+  return row?.updatedAt ?? null;
 }
 
 export async function updateSettings(
   ownerId: string,
   formId: string,
   settings: FormSettings,
-): Promise<boolean> {
-  if (!isUuid(formId)) return false;
-  const result = await db
+): Promise<Date | null> {
+  if (!isUuid(formId)) return null;
+  const [row] = await db
     .update(forms)
     .set({ settings })
     .where(and(eq(forms.id, formId), eq(forms.ownerId, ownerId)))
-    .returning({ id: forms.id });
-  return result.length > 0;
+    .returning({ updatedAt: forms.updatedAt });
+  return row?.updatedAt ?? null;
 }
 
 // ---------- Public side (no owner, looked up by slug) ----------

@@ -102,6 +102,10 @@ Block ids are short random strings created in the browser. Limits enforced by th
 
 **Autosave.** The editor keeps the definition in a reducer. Every change marks it dirty; a 600 ms debounce sends `saveDraft(formId, definition)`. Only one save is in flight; changes made during a save trigger one more save after it. The status pill shows Saving, Saved or "Not saved, retrying" with backoff. The server validates the whole definition with zod before writing.
 
+**Reopening a form.** Next.js keeps rendered pages in the browser (prefetched links, Back), so the editor can be handed an old copy. `draft-memory.ts` remembers the newest version this tab saved, with the server's `updated_at`; the editor starts from the newer of the two and sends unsaved edits again. Prefetched pages expire after 30 seconds.
+
+**No layout shifts.** Growing text fields get their height from CSS, not from scripts. The share link is rendered on the server. Edit, Share and Settings need no new data and are loaded ahead, so they switch at once; the dashboard and the results have placeholders built from the same boxes as the page.
+
 **Publish.** The editor first flushes the autosave queue, then calls `publishFormAction(formId)`. The server reads the stored draft under a row lock (`SELECT ... FOR UPDATE`), validates it (including logic references), fills empty option labels, and writes it to both `draft` and `published` in one transaction, so an autosave cannot interleave. "Unpublished changes" compares a stable JSON serialization of draft and published.
 
 **Failed saves.** Network trouble retries with backoff. A deleted form, invalid content or a lost session is permanent: the queue stops, the header says "Not saved" and a toast explains what to do; edits stay in the page. Leaving the editor inside the app flushes pending edits.

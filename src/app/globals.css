@@ -84,6 +84,21 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /*
+   * Creator pages differ in length. Where scrollbars take up space, keep that space on
+   * short pages too, or the whole page moves sideways between tabs.
+   */
+  @supports (scrollbar-gutter: stable) {
+    html:has([data-app-header]) {
+      scrollbar-gutter: stable;
+    }
+
+    /* Menus and dialogs lock scrolling and add a margin for a scrollbar whose place is kept anyway. */
+    html:has([data-app-header]) body[data-scroll-locked] {
+      margin-right: 0 !important;
+    }
+  }
+
   * {
     scrollbar-width: thin;
     scrollbar-color: var(--color-line-strong) transparent;

@@ -33,7 +33,7 @@ export function SettingsPanel() {
         toast.error(result.error);
         return;
       }
-      setSettings(next);
+      setSettings(next, result.savedAt);
       toast("Settings saved");
     });
   }

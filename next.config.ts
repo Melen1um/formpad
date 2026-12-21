@@ -4,6 +4,8 @@ import type { NextConfig } from "next";
 // dynamic, and the previous rendering model keeps session reads simple.
 // See specs/001-mvp/plan.md, section 1.
 const nextConfig: NextConfig = {
+  // Pages loaded ahead of a click stay fresh for half a minute instead of five.
+  experimental: { staleTimes: { static: 30 } },
   turbopack: {
     rules: {
       "*.css": {

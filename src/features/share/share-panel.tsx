@@ -23,7 +23,7 @@ export function SharePanel({ origin }: { origin: string }) {
   if (status === "draft") {
     return (
       <Section title="Publish to get a link">
-        <p className="max-w-[56ch] text-[15px] text-muted">
+        <p className="max-w-[560px] text-[15px] text-muted">
           The form is a draft. Publish it and you get a public link that anyone can open without an
           account. You can keep editing after that and publish the changes when they are ready.
         </p>

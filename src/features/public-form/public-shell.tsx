@@ -26,7 +26,7 @@ export function Notice({ title, children }: { title: string; children?: ReactNod
   return (
     <div className="py-6">
       <h1 className="text-[30px] font-semibold">{title}</h1>
-      {children ? <div className="mt-3 max-w-[56ch] text-[16px] text-ink-soft">{children}</div> : null}
+      {children ? <div className="mt-3 max-w-[600px] text-[16px] text-ink-soft">{children}</div> : null}
     </div>
   );
 }

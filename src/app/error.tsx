@@ -15,7 +15,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
       </header>
       <main className="mx-auto w-full max-w-[640px] flex-1 px-5 pt-[12vh] pb-16">
         <h1 className="text-[34px] font-semibold">Something went wrong</h1>
-        <p className="mt-3 max-w-[52ch] text-[16px] text-muted">
+        <p className="mt-3 max-w-[520px] text-[16px] text-muted">
           Your saved work is safe. Try again, and if it keeps happening, reload the page.
         </p>
         {error.digest ? <p className="mt-2 text-[13px] text-faint">Reference: {error.digest}</p> : null}

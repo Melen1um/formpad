@@ -83,7 +83,7 @@ export default async function ResultsPage({
       {submissions.length === 0 ? (
         <section className="rounded-[var(--radius-panel)] border border-line bg-paper px-6 py-10 sm:px-8">
           <h2 className="text-[20px] font-semibold">No responses yet</h2>
-          <p className="mt-2 max-w-[56ch] text-[15px] text-muted">
+          <p className="mt-2 max-w-[560px] text-[15px] text-muted">
             {form.published
               ? "Responses appear here as soon as someone submits the form. Share the link to get the first one."
               : "Publish the form and share its link. Responses appear here as soon as they arrive."}

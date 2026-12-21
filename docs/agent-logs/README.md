@@ -32,11 +32,11 @@ The human's messages, translated:
 
 7. **Recheck before release** (T25, T26), 22 December. The human asked to check everything again and finish it. The agent reran all checks, walked through the product on a desktop and a phone, and fixed what it found: the `/` menu opened mostly below the edge of the screen, "page break" was not found in the menu, the public link field collapsed on a phone, summary bars had slightly different scales, and link previews showed Formpad's text instead of the form's. One end-to-end test typed into the wrong field after a validation error; the form was right, the test now waits for the focus. This pass ran in another session that also contains unrelated private work, so it is summarised here and not exported.
 
-8. **Layout shifts and an old draft** (T27, T28), 22 December. The human asked to remove layout shifts and to compare the work with the brief again. The first measurement showed zeros everywhere because the probe itself was broken; a self-test revealed that, and the repaired one found the shifts listed in T28. While reading the navigation code the agent found the most serious bug of the project: a form reopened from the list showed the version from before the latest edits. Both are fixed and covered by tests. Same session as step 7, so summarised here as well.
+8. **Layout shifts and an old draft** (T27 to T29), 22 December. The human asked to remove layout shifts and to compare the work with the brief again. The first measurement showed zeros everywhere because the probe itself was broken; a self-test revealed that, and the repaired one found the shifts listed in T28. Measuring with an empty cache and slow fonts then showed the biggest ones (T29). While reading the navigation code the agent found the most serious bug of the project: a form reopened from the list showed the version from before the latest edits. Both are fixed and covered by tests. Same session as step 7, so summarised here as well.
 
 ## Final checks
 
-- 82 unit tests, 22 end-to-end tests locally (Chromium, WebKit, iPhone), CI green.
+- 82 unit tests, 25 end-to-end tests locally (Chromium, WebKit, iPhone), CI green.
 - Live site: 7 end-to-end tests on 19 December. After the 22 December deployment: the demo and respondent tests, and the full journey (create, publish, answer, results, CSV, delete) in the demo account on a desktop and a phone.
 - Lighthouse on the live site, mobile profile: performance 95 to 99, accessibility 100, best practices 100, layout shift 0.
 - The design detector used in the session reports no findings on `src/`.

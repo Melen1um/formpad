@@ -138,7 +138,7 @@ export function FormRenderer({
         <Icon icon={faCircleCheck} className="text-[36px] text-accent" />
         <h1 className="mt-5 text-[30px] font-semibold sm:text-[36px]">{settings.thankYouTitle || "Thanks"}</h1>
         {settings.thankYouMessage ? (
-          <p className="mt-3 max-w-[56ch] text-[16px] whitespace-pre-line text-ink-soft">{settings.thankYouMessage}</p>
+          <p className="mt-3 max-w-[600px] text-[16px] whitespace-pre-line text-ink-soft">{settings.thankYouMessage}</p>
         ) : null}
         {mode === "preview" ? (
           <p className="mt-6 rounded-[var(--radius-control)] bg-canvas px-4 py-3 text-sm text-muted">
@@ -218,7 +218,7 @@ export function FormRenderer({
             }
             if (block.type === "paragraph") {
               return block.text.trim() ? (
-                <p key={block.id} className="-mb-2 max-w-[62ch] text-[16px] leading-relaxed whitespace-pre-line text-ink-soft">
+                <p key={block.id} className="-mb-2 max-w-[660px] text-[16px] leading-relaxed whitespace-pre-line text-ink-soft">
                   {block.text}
                 </p>
               ) : null;

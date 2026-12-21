@@ -41,7 +41,7 @@ function EmptyState() {
   return (
     <section className="rounded-[var(--radius-panel)] border border-line bg-paper px-6 py-12 sm:px-10">
       <h2 className="text-[22px] font-semibold">Start with a blank page</h2>
-      <p className="mt-2 max-w-[52ch] text-[15px] text-muted">
+      <p className="mt-2 max-w-[520px] text-[15px] text-muted">
         Write your questions the way you write a document. Press <Kbd>/</Kbd> on an empty line to add a
         question, a choice list, a rating or a new page.
       </p>

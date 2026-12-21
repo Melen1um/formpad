@@ -104,7 +104,7 @@ Block ids are short random strings created in the browser. Limits enforced by th
 
 **Reopening a form.** Next.js keeps rendered pages in the browser (prefetched links, Back), so the editor can be handed an old copy. `draft-memory.ts` remembers the newest version this tab saved, with the server's `updated_at`; the editor starts from the newer of the two and sends unsaved edits again. Prefetched pages expire after 30 seconds.
 
-**No layout shifts.** Growing text fields get their height from CSS, not from scripts. The share link is rendered on the server. Edit, Share and Settings need no new data and are loaded ahead, so they switch at once; the dashboard and the results have placeholders built from the same boxes as the page.
+**No layout shifts.** Until the web fonts load, Arial scaled to their width stands in (`globals.css`), so lines wrap the same way. Growing text fields get their height from CSS, not from scripts. The share link is rendered on the server. Edit, Share and Settings need no new data and are loaded ahead, so they switch at once; the dashboard and the results have placeholders built from the same boxes as the page.
 
 **Publish.** The editor first flushes the autosave queue, then calls `publishFormAction(formId)`. The server reads the stored draft under a row lock (`SELECT ... FOR UPDATE`), validates it (including logic references), fills empty option labels, and writes it to both `draft` and `published` in one transaction, so an autosave cannot interleave. "Unpublished changes" compares a stable JSON serialization of draft and published.
 

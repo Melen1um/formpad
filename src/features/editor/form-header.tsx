@@ -83,7 +83,7 @@ export function FormHeader() {
           onClick={onPublish}
           aria-label={publishLabel}
           // One width for every label, so the buttons next to it stay where they are.
-          className="min-w-[92px] sm:min-w-[124px]"
+          className="min-w-[96px] sm:min-w-[136px]"
         >
           <span className="sm:hidden">{hasChanges ? "Publish" : publishLabel}</span>
           <span className="max-sm:hidden">{publishing ? "Publishing..." : publishLabel}</span>

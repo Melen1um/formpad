@@ -8,11 +8,14 @@ import "./globals.css";
 // Font Awesome CSS is imported above; do not inject it again at runtime.
 faConfig.autoAddCss = false;
 
-const onest = Onest({ variable: "--font-onest", subsets: ["latin", "cyrillic"] });
+// The stand-in fonts shown until these load are defined in globals.css: the generated ones
+// ignore font weight, so bold text would change its width and wrap differently.
+const onest = Onest({ variable: "--font-onest", subsets: ["latin", "cyrillic"], adjustFontFallback: false });
 const geologica = Geologica({
   variable: "--font-geologica",
   subsets: ["latin", "cyrillic"],
   weight: ["500", "600", "700"],
+  adjustFontFallback: false,
 });
 
 // Absolute address for link previews; on Vercel Next.js falls back to the deployment URL.

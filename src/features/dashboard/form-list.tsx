@@ -77,12 +77,12 @@ function FormListItem({ row }: { row: FormListRow }) {
         >
           <span className={row.title.trim() ? undefined : "text-muted"}>{title}</span>
         </Link>
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted">
+        <div className="mt-1.5 flex items-center gap-x-3 text-[13px] whitespace-nowrap text-muted">
           <StatusBadge status={row.status} />
           <span>
             {row.responses} {row.responses === 1 ? "response" : "responses"}
           </span>
-          <span>Edited {row.edited}</span>
+          <span className="min-w-0 truncate">Edited {row.edited}</span>
         </div>
       </div>
 

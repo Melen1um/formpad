@@ -84,3 +84,5 @@ Every task ends with `pnpm typecheck && pnpm lint && pnpm test` green and the "C
   Check: `stability.spec.ts` reopens a form from the list and with Back; unit tests for the memory.
 - [x] **T28 No layout shifts.** Embed code rendered on the server, text fields sized by CSS, placeholders with the size of the page, a header with fixed places, the block toolbar on a phone floats instead of opening a row, room for scrollbars is kept.
   Check: `stability.spec.ts` compares every creator page with and without scripts in Chromium, WebKit and on an iPhone; `scrollbar.spec.ts` runs with visible scrollbars in CI.
+- [x] **T29 No layout shifts on a first visit.** With an empty cache, text wrapped again when the fonts arrived (up to 0.41 on the dashboard at 768 px). Stand-in fonts are scaled to ours weight by weight, widths no longer depend on the font (`ch`), the headline has fixed line breaks.
+  Check: `first-visit.spec.ts` delays the fonts and keeps the shift under 0.02 at 1440, 768 and 390 px.

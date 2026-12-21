@@ -56,10 +56,13 @@ export default async function Home() {
 
       <main>
         <section className="mx-auto w-full max-w-[1200px] px-5 pt-12 sm:px-8 sm:pt-20">
-          <h1 className="max-w-[16ch] text-[44px] leading-[1.04] font-semibold tracking-[-0.03em] sm:text-[68px]">
-            Forms that feel like writing a document
+          {/* Fixed line breaks: the headline must not wrap differently while the font loads. */}
+          <h1 className="text-[min(44px,12vw)] leading-[1.04] font-semibold tracking-[-0.03em] whitespace-nowrap sm:text-[56px] lg:text-[68px]">
+            Forms that feel <br className="sm:hidden" />
+            like <br className="max-sm:hidden" />
+            writing <br className="sm:hidden" />a document
           </h1>
-          <p className="mt-6 max-w-[54ch] text-[18px] leading-relaxed text-ink-soft">
+          <p className="mt-6 max-w-[646px] text-[18px] leading-relaxed text-ink-soft">
             Type a question and press Enter. Type <Kbd>/</Kbd> for checkboxes, ratings, dates or a new page.
             Publish, share one link, read every answer in one table.
           </p>
@@ -150,7 +153,7 @@ function Feature({
     <section className="grid items-center gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16">
       <div className={cn(reverse && "md:order-2")}>
         <h2 className="text-[30px] font-semibold sm:text-[38px]">{title}</h2>
-        <p className="mt-4 max-w-[46ch] text-[17px] leading-relaxed text-ink-soft">{children}</p>
+        <p className="mt-4 max-w-[520px] text-[17px] leading-relaxed text-ink-soft">{children}</p>
       </div>
       <div className={cn(reverse && "md:order-1")}>{image}</div>
     </section>

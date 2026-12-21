@@ -12,7 +12,7 @@ export function DemoNotice() {
   const [confirm, setConfirm] = useState(false);
   return (
     <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-panel)] border border-line bg-paper px-5 py-4">
-      <p className="max-w-[60ch] text-sm text-ink-soft">
+      <p className="max-w-[560px] text-sm text-ink-soft">
         This is the shared demo account. Other visitors see what you change here. Create your own account to
         keep your forms private.
       </p>

@@ -70,7 +70,7 @@ Session logs, with an English summary of how the work was directed, are in [`doc
 
 ## What I would add next
 
-In order of value for a real launch:
+An AI draft (describe the form in a sentence, get an editable first version) is already built and tested, but switched off on the live site until model billing is set up. After that, in order of value for a real launch:
 
 1. **Email notification on new responses**, then webhooks and a Google Sheets sync. Creators should not have to check the dashboard.
 2. **Password reset and email verification** (needs an email provider; left out of the MVP on purpose).

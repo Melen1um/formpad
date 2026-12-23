@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { hasUnpublishedChanges } from "./compare";
 import { emptyDefinition } from "./blocks";
@@ -26,8 +27,13 @@ describe("theme", () => {
   });
 
   it("keeps text readable in every combination", () => {
-    // ink, ink-soft, muted and danger from globals.css: the text colours used on the form.
-    const texts = ["#1a1d21", "#3d434b", "#545b64", "#b42318"];
+    // The text colours used on a form, straight from globals.css.
+    const css = readFileSync("src/app/globals.css", "utf8");
+    const texts = ["ink", "ink-soft", "muted", "faint", "danger"].map((name) => {
+      const value = css.match(new RegExp(`--color-${name}: (#[0-9a-f]{6});`))?.[1];
+      if (!value) throw new Error(`No colour ${name}`);
+      return value;
+    });
     for (const accent of ACCENT_IDS) {
       for (const background of BACKGROUND_IDS) {
         const colors = themeColors({ accent, background });

@@ -29,7 +29,6 @@ import {
   dependentsOf,
   duplicateBlock,
   moveBlock,
-  removeBlock,
   setHelp,
   setLogic,
 } from "@/lib/forms/edits";
@@ -49,7 +48,7 @@ function convertibleTypes(block: Block): BlockType[] {
 }
 
 export function BlockMenu({ block, index, total }: { block: Block; index: number; total: number }) {
-  const { definition, update } = useWorkspace();
+  const { definition, update, deleteBlock } = useWorkspace();
   const requestFocus = useRequestFocus();
   const targets = convertibleTypes(block);
   const firstCondition = isQuestion(block) && !block.logic ? defaultCondition(definition, block.id) : null;
@@ -150,7 +149,7 @@ export function BlockMenu({ block, index, total }: { block: Block; index: number
           Duplicate
         </MenuItem>
         <MenuSeparator />
-        <MenuItem danger icon={<Icon icon={faTrashCan} />} onSelect={() => update((d) => removeBlock(d, block.id))}>
+        <MenuItem danger icon={<Icon icon={faTrashCan} />} onSelect={() => deleteBlock(block.id)}>
           Delete
         </MenuItem>
       </MenuContent>

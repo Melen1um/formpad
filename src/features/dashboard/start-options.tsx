@@ -5,12 +5,14 @@ import { getPages } from "@/lib/forms/logic";
 import { isChoice, isQuestion, type FormDefinition } from "@/lib/forms/schema";
 import { TEMPLATES } from "@/lib/forms/templates";
 import { resolveTheme, themeVariables } from "@/lib/forms/theme";
-import { CreateButton } from "./create-button";
+import { PROMPT_LIMIT, aiDraftsEnabled } from "@/server/ai";
+import { AiDraft } from "./ai-draft";
+import { CreateButton, CreatingProvider } from "./create-button";
 
-/** Two ways to begin: a blank page or a ready form. Used by "New form" and the empty dashboard. */
+/** Ways to begin: a blank page, a description or a ready form. Used by "New form" and the empty dashboard. */
 export function StartOptions({ blankLabel }: { blankLabel: string }) {
   return (
-    <>
+    <CreatingProvider>
       <section className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5 rounded-[var(--radius-panel)] border border-line bg-paper px-5 py-6 sm:px-8 sm:py-7">
         <div className="max-w-[460px]">
           <h2 className="text-[20px] font-semibold">Start with a blank page</h2>
@@ -23,8 +25,10 @@ export function StartOptions({ blankLabel }: { blankLabel: string }) {
         </CreateButton>
       </section>
 
+      {aiDraftsEnabled() ? <AiDraft maxLength={PROMPT_LIMIT} /> : null}
+
       <h2 className="mt-10 text-[20px] font-semibold">Or start from a template</h2>
-      <ul className="mt-4 grid gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
+      <ul aria-label="Templates" className="mt-4 grid gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
         {TEMPLATES.map((template) => (
           <li key={template.id}>
             <CreateButton
@@ -39,7 +43,7 @@ export function StartOptions({ blankLabel }: { blankLabel: string }) {
           </li>
         ))}
       </ul>
-    </>
+    </CreatingProvider>
   );
 }
 

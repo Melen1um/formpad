@@ -10,7 +10,10 @@ import {
   type DragEndEvent,
 } from "@dnd-kit/core";
 import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { useId, useMemo, useState } from "react";
+import { faRotateLeft, faRotateRight } from "@fortawesome/free-solid-svg-icons";
+import { useEffect, useId, useMemo, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 import { moveBlock, setTitle } from "@/lib/forms/edits";
 import { BLOCK_META } from "@/lib/forms/blocks";
 import { LIMITS, isQuestion, type Block } from "@/lib/forms/schema";
@@ -43,8 +46,26 @@ export function Editor() {
 }
 
 function EditorCanvas() {
-  const { definition, update } = useWorkspace();
+  const { definition, update, undo, redo, canUndo, canRedo } = useWorkspace();
   const requestFocus = useRequestFocus();
+
+  // One history for the whole form, also while the caret is in a field. The add line keeps
+  // its own while it holds text that is not part of the form yet.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || event.altKey) return;
+      const key = event.key.toLowerCase();
+      if (key !== "z" && !(key === "y" && event.ctrlKey)) return;
+      const target = event.target;
+      if (target instanceof HTMLInputElement && target.dataset.focus === "composer" && target.value) return;
+      event.preventDefault();
+      if (key === "y" || event.shiftKey) redo();
+      else undo();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [undo, redo]);
+
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -92,7 +113,14 @@ function EditorCanvas() {
 
   return (
     <main className="px-3 pt-4 pb-32 sm:px-6 sm:pt-5">
-      <div className="mx-auto mb-3 flex w-full max-w-[760px] justify-end">
+      <div className="mx-auto mb-3 flex w-full max-w-[760px] items-center gap-1">
+        <Button variant="ghost" size="icon" aria-label="Undo" title="Undo" disabled={!canUndo} onClick={undo}>
+          <Icon icon={faRotateLeft} />
+        </Button>
+        <Button variant="ghost" size="icon" aria-label="Redo" title="Redo" disabled={!canRedo} onClick={redo}>
+          <Icon icon={faRotateRight} />
+        </Button>
+        <span className="flex-1" />
         <DesignPanel />
       </div>
       {/* The sheet looks like the public form: same page colour, cover and accent. */}

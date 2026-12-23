@@ -107,7 +107,7 @@ export default async function Home() {
             image={<Shot src={templatesShot} alt="Six templates: contact, feedback, webinar, coaching, order and job application" />}
           >
             Six templates cover contact, feedback, webinar sign-ups, coaching, orders and job applications.
-            Each one is complete, with conditions and a thank-you page. Change the words and publish.
+            Each one is complete, with its own design and thank-you page. Change the words and publish.
           </Feature>
 
           <Feature

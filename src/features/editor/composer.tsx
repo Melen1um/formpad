@@ -48,13 +48,20 @@ export function Composer() {
     requestFocus(label.trim() && !focus.startsWith("option") ? "composer" : focus);
   }
 
+  /** Close the menu; a lone "/" goes with it, a half-typed command stays as text. */
+  function closeMenu() {
+    if (query.trim()) setDismissed(slash);
+    else setText(prefix.trimEnd());
+  }
+
   /** The button does what typing "/" does, for people who do not know about it. */
   function toggleMenu() {
     if (open) {
-      setDismissed(slash);
+      closeMenu();
       return;
     }
-    setText(text.trim() ? `${text.trimEnd()} /` : "/");
+    // A dismissed command is still in the line: open it again instead of adding another.
+    if (slash < 0) setText(text.trim() ? `${text.trimEnd()} /` : "/");
     setActive(0);
     setDismissed(null);
     requestFocus("composer");
@@ -103,6 +110,7 @@ export function Composer() {
           aria-autocomplete="list"
           className="h-11 min-w-0 flex-1 bg-transparent text-[17px] text-ink outline-none placeholder:text-faint"
           autoComplete="off"
+          onBlur={() => open && closeMenu()}
           maxLength={500}
         />
         {isEmpty ? null : (
@@ -122,6 +130,8 @@ export function Composer() {
       {open ? (
         <div
           ref={panelRef}
+          // Clicks and scrolling inside the menu must not take the focus from the line.
+          onMouseDown={(event) => event.preventDefault()}
           className="absolute top-full left-0 z-20 mt-1 w-[min(340px,100%)] scroll-mb-4 rounded-[14px] border border-line bg-paper shadow-[var(--shadow-pop)]"
         >
           {prefix.trim() ? (

@@ -117,5 +117,18 @@ export const submissions = pgTable(
   (t) => [index("submissions_form_created_idx").on(t.formId, t.createdAt.desc())],
 );
 
+/** One row per AI draft in the last 24 hours: the daily limits are counted here. */
+export const aiDrafts = pgTable(
+  "ai_drafts",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("ai_drafts_created_idx").on(t.createdAt)],
+);
+
 export type FormRow = typeof forms.$inferSelect;
 export type SubmissionRow = typeof submissions.$inferSelect;

@@ -15,6 +15,7 @@ How we build what `spec.md` describes. Versions are the current stable releases 
 | Drag and drop | dnd-kit (core + sortable) | Accessible, keyboard sensor included | |
 | Command menu | cmdk inside a Radix popover | Filtering and keyboard navigation with correct ARIA | |
 | Feedback | sonner toasts | Small, accessible | |
+| AI drafts | `@anthropic-ai/sdk` with structured output, `@vercel/oidc` for the gateway token | Official SDK, typed answer from the same zod schema, no stored key on Vercel | AI SDK: a second abstraction for one request |
 | Tests | Vitest (pure logic), Playwright (end to end) | Fast unit loop plus one real-browser journey | |
 | Hosting | Vercel (region `fra1`) + Neon Postgres (`aws-eu-central-1`, Frankfurt) | Zero-ops deploys, preview URLs, database next to the functions, EU | Own VPS: more ops for no gain here |
 | CI | GitHub Actions with a Postgres service | Typecheck, lint, unit, build and e2e on every push | |
@@ -61,6 +62,11 @@ forms
   created_at, updated_at timestamptz
   index (owner_id, updated_at desc)
 
+ai_drafts                                   -- last 24 hours only, for the daily limits
+  id              uuid pk
+  user_id         text not null -> user.id on delete cascade
+  created_at      timestamptz
+
 submissions
   id              uuid pk
   form_id         uuid not null -> forms.id on delete cascade
@@ -99,6 +105,10 @@ Block ids are short random strings created in the browser. Limits enforced by th
 **Design.** The theme is part of the definition, so autosave, publishing and "Unpublished changes" cover it without extra code, and old forms need no migration. Only preset ids are stored. `theme.ts` turns them into CSS variables that override the accent tokens inside the form; a unit test checks the contrast of every combination. Default values are not stored, so returning to the default equals never having changed it. Covers are SVG drawn in the accent colour (`form-cover.tsx`): no files, no uploads, a fixed height.
 
 **Templates.** `templates.ts` holds complete definitions with settings. `createFormAction` receives a template id and copies the definition into a new form; an unknown id gives a blank form.
+
+**AI draft.** `src/server/ai.ts` sends one request to Claude Haiku 5.5 with a fixed output schema (`draftSchema`). Haiku because the task is small, the answer comes in seconds and a draft costs a fraction of a cent. The schema is flatter than a form definition: no ids, conditions name the question and the option by text. `buildDraft` (pure, unit-tested) creates the ids, resolves the conditions, applies the limits and runs the result through the form schema. On Vercel the request goes through AI Gateway, where the deployment signs in with its own short-lived token, so there is no key to store; elsewhere `ANTHROPIC_API_KEY` works. Limits: 15 drafts per person and 200 in total per 24 hours, counted in `ai_drafts` before each request. Descriptions are not stored or logged. In e2e tests `ai-stub.mts` answers instead of the model, over the same protocol.
+
+**Undo.** `history.ts` keeps previous definitions (they are never mutated). Quick typing is one step, structural changes always get their own. Undoing is an ordinary edit for autosave.
 
 ### Answers
 

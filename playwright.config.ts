@@ -11,6 +11,10 @@ export const e2eEnv = {
   DEMO_EMAIL: "demo@formpad.app",
   DEMO_PASSWORD: "demo-password-for-tests",
   DISABLE_RATE_LIMIT: "1",
+  // The AI model is replaced by e2e/ai-stub.mts, which speaks the same protocol.
+  AI_DRAFTS: "1",
+  ANTHROPIC_API_KEY: "stub",
+  ANTHROPIC_BASE_URL: "http://localhost:3199",
 };
 
 export default defineConfig({
@@ -24,13 +28,16 @@ export default defineConfig({
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
     { name: "webkit", use: { ...devices["Desktop Safari"] } },
-    { name: "iphone", use: { ...devices["iPhone 13"] }, testMatch: /respondent-mobile|small-screen|stability|design-templates/ },
+    { name: "iphone", use: { ...devices["iPhone 13"] }, testMatch: /respondent-mobile|small-screen|stability|design-templates|ai-draft|undo/ },
   ],
-  webServer: {
-    command: `pnpm build && pnpm start --port ${PORT}`,
-    url: baseURL,
-    reuseExistingServer: !process.env.CI,
-    timeout: 300_000,
-    env: e2eEnv,
-  },
+  webServer: [
+    { command: "tsx e2e/ai-stub.mts", url: "http://localhost:3199/", reuseExistingServer: !process.env.CI },
+    {
+      command: `pnpm build && pnpm start --port ${PORT}`,
+      url: baseURL,
+      reuseExistingServer: !process.env.CI,
+      timeout: 300_000,
+      env: e2eEnv,
+    },
+  ],
 });

@@ -54,6 +54,9 @@ A new form opened as an almost empty screen and every form looked the same. Move
 2. **Templates**: six ready forms next to the blank one, on the "New form" page and on the empty dashboard.
 3. **Quick start in an empty form**: every block type is a visible button, so nobody has to know about `/`.
 
+4. **AI draft**: describe the form in a sentence and get a complete, editable first version. Limited per person and per day, hidden when it is not configured.
+5. **Undo and redo** in the editor. Found missing by the third review: deleting a question by mistake could not be taken back.
+
 ### P2: next steps (not built)
 Email notifications on new responses, webhooks and integrations (Google Sheets, Zapier), file upload, own logo and cover images, partial submissions and drop-off analytics, password reset and email verification, team workspaces, rate limiting and captcha, custom domains, answer piping and calculated fields.
 
@@ -106,6 +109,17 @@ Payments, subscriptions, pricing plans (out of scope).
 - Going back to the default look leaves no "Unpublished changes" behind.
 - Text and buttons keep a contrast of at least 4.5:1 in every combination.
 - Every template is valid: its conditions work and it can be published without edits.
+
+**US8. AI draft**
+- When I describe a form and press "Write a draft", I land in the editor with a complete form: title, questions with fitting types, options, steps and conditions that work. Nothing is published by itself.
+- The draft is written in the language of my description.
+- Text that does not describe a form, a used-up limit and a failed request each give a clear message; my description stays in the field.
+- The model's answer is treated as untrusted input: it passes the same validation as any form, and conditions that do not fit are dropped.
+- When AI drafts are switched off, nothing about them is shown.
+
+**US9. Undo**
+- Cmd/Ctrl+Z and the Undo button take back the last edit, also a deletion; Shift+Cmd/Ctrl+Z and Redo bring it back. Typing in one go is one step.
+- After deleting a block, the message offers "Undo".
 
 ## 5. Success criteria
 - A visitor with the demo account can create, publish and submit a form in under 3 minutes without reading instructions.

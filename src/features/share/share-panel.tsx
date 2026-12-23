@@ -72,7 +72,7 @@ export function SharePanel({ origin }: { origin: string }) {
             value={url}
             aria-label="Public link"
             onFocus={(event) => event.currentTarget.select()}
-            className="h-11 w-full min-w-0 shrink-0 rounded-[var(--radius-control)] border border-line-strong bg-canvas px-3.5 font-medium text-ink outline-none focus-visible:border-accent sm:w-auto sm:flex-1 sm:shrink"
+            className="h-12 w-full min-w-0 shrink-0 rounded-[var(--radius-control)] border border-line-strong bg-canvas px-3.5 font-medium text-ink outline-none focus-visible:border-accent sm:w-auto sm:flex-1 sm:shrink"
           />
           <div className="flex gap-2">
             <Button variant="primary" size="lg" onClick={() => copyText(url, "Link copied")}>

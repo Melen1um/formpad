@@ -31,6 +31,16 @@ const pick = <T,>(items: readonly T[]): T => {
   if (item === undefined) throw new Error("pick() needs a non-empty list");
   return item;
 };
+/** Takes every item once before any comes again, so texts do not repeat side by side. */
+function bag<T>(items: readonly T[]) {
+  let left: T[] = [];
+  return (): T => {
+    if (left.length === 0) left = [...items];
+    const [item] = left.splice(Math.floor(rand() * left.length), 1);
+    if (item === undefined) throw new Error("bag() needs a non-empty list");
+    return item;
+  };
+}
 const chance = (p: number) => rand() < p;
 const weighted = <T,>(items: readonly [T, number][]): T => {
   const total = items.reduce((sum, [, w]) => sum + w, 0);
@@ -69,6 +79,26 @@ type Example = {
   daysBack: number;
   answer?: () => Answers;
 };
+
+const COMPLAINTS = [
+  "The parcel arrived two days later than promised and tracking did not update.",
+  "Sizes run small. A size chart on the product page would help.",
+  "Packaging was nice but too much plastic.",
+  "Support took a day to answer a simple question about returns.",
+  "The colour looked different from the photos.",
+  "Checkout asked for my phone number twice.",
+  "Delivery was fine, but nobody told me one item was out of stock.",
+  "I could not change the address after paying.",
+  "The discount code from your newsletter did not work.",
+  "Return label was missing, I had to print it myself.",
+  "Good quality, but shipping costs almost as much as the product.",
+  "The courier left the box outside in the rain.",
+  "I wish I could pick an evening delivery slot.",
+  "The zipper feels cheap compared to the rest of the jacket.",
+  "Too many emails after one order.",
+  "Gift wrapping was promised and forgotten.",
+];
+let nextComplaint = bag(COMPLAINTS);
 
 const feedback: Example = {
   slug: "demoorderfeedback",
@@ -128,14 +158,7 @@ const feedback: Example = {
     const rec = Number(happy) >= 4 ? weighted([["fb_r_yes", 8], ["fb_r_maybe", 2]] as const) : weighted([["fb_r_maybe", 3], ["fb_r_no", 4]] as const);
     const a: Answers = { fb_rating: happy, fb_recommend: rec };
     if (rec !== "fb_r_yes") {
-      a.fb_improve = pick([
-        "The parcel arrived two days later than promised and tracking did not update.",
-        "Sizes run small. A size chart on the product page would help.",
-        "Packaging was nice but too much plastic.",
-        "Support took a day to answer a simple question about returns.",
-        "The colour looked different from the photos.",
-        "Checkout asked for my phone number twice.",
-      ]);
+      a.fb_improve = nextComplaint();
     }
     const liked = ["fb_l_speed", "fb_l_pack", "fb_l_quality", "fb_l_support", "fb_l_price"].filter(() => chance(0.38));
     if (liked.length) a.fb_liked = liked;
@@ -290,6 +313,7 @@ export async function seedDemo(
   password: string,
 ): Promise<void> {
   rand = mulberry32(20261218);
+  nextComplaint = bag(COMPLAINTS);
   const now = Date.now();
 
   // Demo user: create once, keep the id stable, refresh the password.

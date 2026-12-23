@@ -36,6 +36,11 @@ export class SaveQueue<T> {
     return this.latest;
   }
 
+  /** The same as a call, for callbacks that must not depend on the value. */
+  peek(): T {
+    return this.current;
+  }
+
   get isDirty(): boolean {
     return this.latest !== this.saved;
   }

@@ -77,7 +77,7 @@ test("a template is ready to publish and takes a new design", async ({ page, bro
 test("New form offers a blank page and six templates", async ({ page }) => {
   await signUp(page, "Nora New", uniqueEmail("new"));
   await page.goto("/forms/new");
-  await expect(page.getByRole("listitem")).toHaveCount(6);
+  await expect(page.getByRole("list", { name: "Templates" }).getByRole("listitem")).toHaveCount(6);
   await page.getByRole("button", { name: "Create a blank form" }).click();
   await expect(page).toHaveURL(/\/edit$/);
   await expect(page.getByLabel("Form title")).toBeFocused();

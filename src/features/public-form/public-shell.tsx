@@ -20,10 +20,12 @@ export function PublicShell({
   if (embedded) {
     // The cover is inside <main>: its height counts when the frame is sized.
     return (
-      <main style={themeVariables(theme)} className="bg-[var(--form-page)]">
-        {cover ? <FormCover cover={cover} className="h-[96px] sm:h-[120px]" /> : null}
-        <div className="px-5 py-8 sm:px-8">{children}</div>
-      </main>
+      <div style={themeVariables(theme)} className="min-h-dvh bg-[var(--form-page)]">
+        <main>
+          {cover ? <FormCover cover={cover} className="h-[96px] sm:h-[120px]" /> : null}
+          <div className="px-5 py-8 sm:px-8">{children}</div>
+        </main>
+      </div>
     );
   }
   return (

@@ -36,6 +36,13 @@ export function DesignPanel() {
           sideOffset={8}
           collisionPadding={12}
           aria-label="Form design"
+          onOpenAutoFocus={(event) => {
+            // Start at the chosen colour, not at the first one.
+            event.preventDefault();
+            if (event.currentTarget instanceof HTMLElement) {
+              event.currentTarget.querySelector<HTMLElement>("input:checked")?.focus();
+            }
+          }}
           style={themeVariables(definition.theme)}
           className="z-50 flex max-h-[var(--radix-popover-content-available-height)] w-[300px] flex-col gap-5 overflow-y-auto rounded-[14px] border border-line bg-paper p-4 shadow-[var(--shadow-pop)] data-[state=open]:animate-[pop-in_160ms_var(--ease-out-expo)]"
         >

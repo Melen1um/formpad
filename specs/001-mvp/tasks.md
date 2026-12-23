@@ -97,3 +97,10 @@ Every task ends with `pnpm typecheck && pnpm lint && pnpm test` green and the "C
   Check: e2e adds a block with one click at desktop and phone width.
 - [x] **T33 Demo, landing, delivery.** Example forms use designs, new screenshots, README, deploy, live check.
   Check: core journey, template and design pass on the live site at desktop and phone width; no layout shifts.
+- [x] **T34 Third review.** A separate agent with a fresh context reviewed phase 7 and walked through the live product. Fixed: letters with tails were cut in the form title, "All blocks" left a slash in the line, deleting could not be undone, two quick clicks on different templates made two forms, faint text was below 4.5:1 on grey and tinted pages, a lost session looked like a lost connection, the design panel opened on the wrong colour, repeated answers in the demo data.
+  Check: `undo.spec.ts`; the contrast test reads the colours from `globals.css`.
+- [x] **T35 AI draft.** US8.
+  Check: unit tests for `buildDraft`; `ai-draft.spec.ts` with a stand-in for the model, including the daily limit.
+- [ ] **T36 AI draft live.** Switch it on in production and check real drafts in two languages, an unusable description and the time it takes.
+  Check: a draft on the live site can be published without edits.
+

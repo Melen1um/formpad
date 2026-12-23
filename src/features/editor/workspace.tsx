@@ -4,10 +4,13 @@ import { useRouter } from "next/navigation";
 import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { hasUnpublishedChanges, formStatus, type FormStatus } from "@/lib/forms/compare";
+import { BLOCK_META } from "@/lib/forms/blocks";
+import { insertBlock, removeBlock } from "@/lib/forms/edits";
 import { sanitizeLogic } from "@/lib/forms/logic";
 import type { FormDefinition, FormSettings } from "@/lib/forms/schema";
 import { publishFormAction, saveDraftAction, setClosedAction } from "@/server/actions/forms";
 import { openDraft } from "./draft-memory";
+import { EditHistory } from "./history";
 import { SaveQueue, type SaveOutcome, type SaveState } from "./save-queue";
 
 export type { SaveState };
@@ -37,6 +40,12 @@ type Workspace = {
   saveError: string | null;
   /** Apply an edit to the latest definition. Logic that can no longer work is removed. */
   update: (edit: (definition: FormDefinition) => FormDefinition) => void;
+  undo: () => void;
+  redo: () => void;
+  canUndo: boolean;
+  canRedo: boolean;
+  /** Delete a block and offer to bring it back. */
+  deleteBlock: (id: string) => void;
   /** Resolves true once every pending change is stored. */
   flush: () => Promise<boolean>;
   publish: () => Promise<boolean>;
@@ -105,14 +114,37 @@ export function FormWorkspaceProvider({ init, children }: { init: WorkspaceInit;
     };
   }, [queue, memory, init.draft]);
 
-  const update = useCallback(
-    (edit: (definition: FormDefinition) => FormDefinition) => {
-      const edited = edit(queue.current);
-      if (edited === queue.current) return;
-      const { definition: next, removed } = sanitizeLogic(edited);
+  const [history] = useState(() => new EditHistory());
+  const [steps, setSteps] = useState({ canUndo: false, canRedo: false });
+
+  /** Show a version and queue it for saving, without adding a step to the history. */
+  const show = useCallback(
+    (next: FormDefinition) => {
       setDefinition(next);
       memory.edited(next);
       queue.change(next);
+      setSteps({ canUndo: history.canUndo, canRedo: history.canRedo });
+    },
+    [history, memory, queue],
+  );
+
+  const undo = useCallback(() => {
+    const previous = history.undo(queue.peek());
+    if (previous) show(previous);
+  }, [history, queue, show]);
+
+  const redo = useCallback(() => {
+    const next = history.redo(queue.peek());
+    if (next) show(next);
+  }, [history, queue, show]);
+
+  const update = useCallback(
+    (edit: (definition: FormDefinition) => FormDefinition) => {
+      const edited = edit(queue.peek());
+      if (edited === queue.peek()) return;
+      const { definition: next, removed } = sanitizeLogic(edited);
+      history.record(queue.peek(), next);
+      show(next);
       if (removed.length > 0) {
         toast(
           removed.length === 1
@@ -121,7 +153,28 @@ export function FormWorkspaceProvider({ init, children }: { init: WorkspaceInit;
         );
       }
     },
-    [queue, memory],
+    [queue, history, show],
+  );
+
+  const deleteBlock = useCallback(
+    (id: string) => {
+      const index = queue.peek().blocks.findIndex((block) => block.id === id);
+      const block = queue.peek().blocks[index];
+      if (!block) return;
+      update((d) => removeBlock(d, id));
+      const after = queue.peek();
+      toast(`${BLOCK_META[block.type].name} deleted`, {
+        action: {
+          label: "Undo",
+          onClick: () => {
+            // Nothing changed since: step back, which also restores conditions that used the block.
+            if (queue.peek() === after) undo();
+            else if (!queue.peek().blocks.some((b) => b.id === id)) update((d) => insertBlock(d, index, block));
+          },
+        },
+      });
+    },
+    [queue, undo, update],
   );
 
   const flush = useCallback(() => queue.flush(), [queue]);
@@ -204,12 +257,16 @@ export function FormWorkspaceProvider({ init, children }: { init: WorkspaceInit;
       saveState,
       saveError,
       update,
+      undo,
+      redo,
+      ...steps,
+      deleteBlock,
       flush,
       publish,
       setClosed,
       setSettings,
     }),
-    [init.id, init.slug, definition, published, isClosed, settings, saveState, saveError, update, flush, publish, setClosed, setSettings],
+    [init.id, init.slug, definition, published, isClosed, settings, saveState, saveError, update, undo, redo, steps, deleteBlock, flush, publish, setClosed, setSettings],
   );
 
   return <WorkspaceContext value={value}>{children}</WorkspaceContext>;

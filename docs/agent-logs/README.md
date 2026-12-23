@@ -39,6 +39,7 @@ The human's messages, translated:
 ## Final checks
 
 - 96 unit tests, 34 end-to-end tests locally (Chromium, WebKit, iPhone), CI green.
-- Live site: 7 end-to-end tests on 19 December. After the 22 December deployment: the demo and respondent tests, and the full journey (create, publish, answer, results, CSV, delete) in the demo account on a desktop and a phone.
-- Lighthouse on the live site, mobile profile: performance 95 to 99, accessibility 100, best practices 100, layout shift 0.
+- Live site, 23 December: template, design, publish, answer, results and delete in the demo account on a desktop and a phone; no layout shift on a first visit at three widths.
+- Live site, earlier: 7 end-to-end tests on 19 December. After the 22 December deployment: the demo and respondent tests, and the full journey (create, publish, answer, results, CSV, delete) in the demo account on a desktop and a phone.
+- Lighthouse on the live site, mobile profile: performance 97 to 100, accessibility 100, best practices 100, layout shift 0.
 - The design detector used in the session reports no findings on `src/`.

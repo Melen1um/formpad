@@ -95,5 +95,5 @@ Every task ends with `pnpm typecheck && pnpm lint && pnpm test` green and the "C
   Check: unit test validates every template; a template form is published without edits in the e2e test.
 - [x] **T32 Quick start.** Block type buttons in an empty form, an "All blocks" button next to the add line later on.
   Check: e2e adds a block with one click at desktop and phone width.
-- [ ] **T33 Demo, landing, delivery.** Example forms use designs, new screenshots, README, deploy, live check.
+- [x] **T33 Demo, landing, delivery.** Example forms use designs, new screenshots, README, deploy, live check.
   Check: core journey, template and design pass on the live site at desktop and phone width; no layout shifts.

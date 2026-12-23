@@ -27,6 +27,7 @@ When a task and this file disagree, this file wins; change it deliberately, in i
 ## 5. Design
 - The editor should feel like writing a document: typography first, generous whitespace, the form itself is the interface.
 - Neutral palette with one accent colour. No gradients, glass effects, emoji used as icons, stock illustrations or decorative noise.
+- That palette is for the app. A form belongs to its creator and may carry its own accent, background and cover, chosen from presets that keep text readable.
 - Every list and page has designed empty, loading and error states.
 - The public form is mobile first. Layout does not jump while loading.
 - Keyboard and screen reader basics: real labels, visible focus, all actions reachable without a mouse.

@@ -1,14 +1,42 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LogoMark } from "@/components/brand";
+import { FormCover } from "@/components/form-cover";
 import { cn } from "@/lib/cn";
+import type { FormTheme } from "@/lib/forms/schema";
+import { resolveTheme, themeVariables } from "@/lib/forms/theme";
 
-/** Page frame for respondents. Embedded forms drop the frame and the footer. */
-export function PublicShell({ children, embedded = false }: { children: ReactNode; embedded?: boolean }) {
-  if (embedded) return <main className="bg-paper px-5 py-8 sm:px-8">{children}</main>;
+/** Page frame for respondents, in the form's own look. Embedded forms drop the frame and the footer. */
+export function PublicShell({
+  children,
+  theme,
+  embedded = false,
+}: {
+  children: ReactNode;
+  theme?: FormTheme;
+  embedded?: boolean;
+}) {
+  const { cover } = resolveTheme(theme);
+  if (embedded) {
+    // The cover is inside <main>: its height counts when the frame is sized.
+    return (
+      <main style={themeVariables(theme)} className="bg-[var(--form-page)]">
+        {cover ? <FormCover cover={cover} className="h-[96px] sm:h-[120px]" /> : null}
+        <div className="px-5 py-8 sm:px-8">{children}</div>
+      </main>
+    );
+  }
   return (
-    <div className="flex min-h-dvh flex-col bg-paper">
-      <main className={cn("mx-auto w-full max-w-[680px] flex-1 px-5 pt-12 pb-16 sm:px-8 sm:pt-20")}>{children}</main>
+    <div style={themeVariables(theme)} className="flex min-h-dvh flex-col bg-[var(--form-page)]">
+      {cover ? <FormCover cover={cover} className="h-[120px] sm:h-[200px]" /> : null}
+      <main
+        className={cn(
+          "mx-auto w-full max-w-[680px] flex-1 px-5 pb-16 sm:px-8",
+          cover ? "pt-9 sm:pt-12" : "pt-12 sm:pt-20",
+        )}
+      >
+        {children}
+      </main>
       <footer className="mx-auto w-full max-w-[680px] px-5 pb-8 sm:px-8">
         <Link
           href="/"

@@ -1,8 +1,8 @@
 /**
  * Real screenshots of the running app for the landing page and the README.
  *
- *   pnpm db:seed && pnpm dev --port 3200
- *   tsx --env-file=.env scripts/screenshots.ts http://localhost:3200
+ * Run it against a production build with a seeded demo account (the dev server draws its own badge):
+ *   tsx --env-file=.env scripts/screenshots.ts http://localhost:3100
  */
 import { chromium, devices, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
@@ -56,9 +56,28 @@ async function main() {
   const box = await menu.boundingBox();
   await page.screenshot({
     path: `${out}/slash-menu.png`,
-    clip: { x: 0, y: Math.max(0, box!.y - 360), width: 1280, height: 640 },
+    clip: { x: 0, y: Math.max(0, box!.y - 250), width: 1280, height: 640 },
   });
   await composer.fill("");
+
+  // The design panel next to the form, then the templates.
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.getByRole("button", { name: "Design" }).click();
+  await page.getByRole("dialog", { name: "Form design" }).waitFor();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/design.png`, clip: { x: 320, y: 100, width: 1120, height: 640 } });
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await page.goto(`${base}/forms/new`);
+  await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
+  const heading = page.getByRole("heading", { name: "Or start from a template" });
+  const top = (await heading.boundingBox())!.y - 28;
+  const list = (await page.getByRole("list").filter({ has: page.getByText("Job application") }).boundingBox())!;
+  await page.screenshot({
+    path: `${out}/templates.png`,
+    clip: { x: 160, y: top, width: 960, height: list.y + list.height + 28 - top },
+    fullPage: true,
+  });
 
   // Results.
   await page.goto(`${base}/forms/${feedback}/results`);
@@ -77,12 +96,13 @@ async function main() {
   await mobile.getByText("Not sure", { exact: true }).click();
   await mobile.getByLabel(/What should we do better/).fill("Sizes run small. A size chart would help.");
   await mobile.evaluate(() => window.scrollTo(0, 0));
+  await mobile.waitForTimeout(400); // colours fade in
   await mobile.screenshot({ path: `${out}/respondent-phone.png` });
   await phone.close();
 
   // Link preview for the landing page: the headline next to the editor.
   const card = await browser.newPage({ viewport: { width: 1200, height: 630 } });
-  await card.goto(base);
+  await card.goto(base, { waitUntil: "networkidle" });
   await card.evaluate(() => {
     const logo = document.querySelector("header a")!.outerHTML;
     document.body.innerHTML = `

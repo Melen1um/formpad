@@ -248,7 +248,7 @@ export function FormRenderer({
                 Back
               </Button>
             ) : null}
-            <Button type="submit" variant="primary" size="lg" disabled={status === "sending"} className="min-w-32">
+            <Button type="submit" variant="accent" size="lg" disabled={status === "sending"} className="min-w-32">
               {status === "sending" ? "Sending..." : isLast ? "Submit" : "Next"}
             </Button>
           </div>

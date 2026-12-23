@@ -34,9 +34,11 @@ The human's messages, translated:
 
 8. **Layout shifts and an old draft** (T27 to T29), 22 December. The human asked to remove layout shifts and to compare the work with the brief again. The first measurement showed zeros everywhere because the probe itself was broken; a self-test revealed that, and the repaired one found the shifts listed in T28. Measuring with an empty cache and slow fonts then showed the biggest ones (T29). While reading the navigation code the agent found the most serious bug of the project: a form reopened from the list showed the version from before the latest edits. Both are fixed and covered by tests. Same session as step 7, so summarised here as well.
 
+9. **First impression** (T30 to T32), 23 December. The human said the product looked unfinished. The agent compared it with the brief again, found nothing missing, and named what made it look empty: a new form was an almost blank screen, there were no templates and every form looked the same. It proposed three additions, the human approved them. Built in that order after updating the spec: form design, templates, block buttons in an empty form. This phase was checked with tests and a walk-through on a desktop and a phone, not by a separate review agent. Same session as step 7, summarised here.
+
 ## Final checks
 
-- 82 unit tests, 25 end-to-end tests locally (Chromium, WebKit, iPhone), CI green.
+- 96 unit tests, 34 end-to-end tests locally (Chromium, WebKit, iPhone), CI green.
 - Live site: 7 end-to-end tests on 19 December. After the 22 December deployment: the demo and respondent tests, and the full journey (create, publish, answer, results, CSV, delete) in the demo account on a desktop and a phone.
 - Lighthouse on the live site, mobile profile: performance 95 to 99, accessibility 100, best practices 100, layout shift 0.
 - The design detector used in the session reports no findings on `src/`.

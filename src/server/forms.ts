@@ -1,6 +1,7 @@
 import "server-only";
 import { and, count, desc, eq, sql } from "drizzle-orm";
 import { emptyDefinition, newSlug } from "@/lib/forms/blocks";
+import type { Template } from "@/lib/forms/templates";
 import {
   DEFAULT_SETTINGS,
   type AnswerSnapshot,
@@ -79,12 +80,14 @@ async function insertWithFreshSlug(values: Omit<typeof forms.$inferInsert, "slug
   throw new Error("Could not create a form");
 }
 
-export async function createForm(ownerId: string): Promise<string> {
+/** A blank form, or a copy of a template. */
+export async function createForm(ownerId: string, template: Template | null = null): Promise<string> {
+  const draft = template?.definition ?? emptyDefinition("");
   return insertWithFreshSlug({
     ownerId,
-    title: "",
-    draft: emptyDefinition(""),
-    settings: DEFAULT_SETTINGS,
+    title: draft.title,
+    draft,
+    settings: template?.settings ?? DEFAULT_SETTINGS,
   });
 }
 

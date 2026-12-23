@@ -33,7 +33,7 @@ for (const width of [1440, 768, 390]) {
     const storageState = await signedIn.storageState();
     await signedIn.close();
 
-    for (const path of ["/", "/login", "/f/demoorderfeedback", "/forms"]) {
+    for (const path of ["/", "/login", "/f/demoorderfeedback", "/forms", "/forms/new"]) {
       // A new context has an empty cache, like a first visit.
       const context = await browser.newContext({ baseURL, storageState, viewport: { width, height: 900 } });
       expect(await shiftOnFirstVisit(await context.newPage(), path), path).toBeLessThan(0.02);

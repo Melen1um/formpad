@@ -22,7 +22,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
           Back to the editor
         </Link>
       </div>
-      <PublicShell>
+      <PublicShell theme={form.draft.theme}>
         <FormRenderer slug={form.slug} definition={form.draft} settings={form.settings} mode="preview" />
       </PublicShell>
     </>

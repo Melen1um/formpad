@@ -1,25 +1,13 @@
-"use client";
-
 import { faPlus } from "@fortawesome/free-solid-svg-icons";
-import { useFormStatus } from "react-dom";
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { buttonClass } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import { createFormAction } from "@/server/actions/forms";
 
-function Submit({ label }: { label: string }) {
-  const { pending } = useFormStatus();
+export function NewFormButton() {
   return (
-    <Button type="submit" variant="primary" size="md" disabled={pending}>
+    <Link href="/forms/new" className={buttonClass({ variant: "primary" })}>
       <Icon icon={faPlus} />
-      {pending ? "Creating..." : label}
-    </Button>
-  );
-}
-
-export function NewFormButton({ label = "New form" }: { label?: string }) {
-  return (
-    <form action={createFormAction}>
-      <Submit label={label} />
-    </form>
+      New form
+    </Link>
   );
 }

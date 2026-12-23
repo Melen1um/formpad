@@ -7,10 +7,12 @@ import { buttonClass } from "@/components/ui/button";
 import { DemoButton } from "@/features/auth/demo-button";
 import { cn } from "@/lib/cn";
 import { getCurrentUser } from "@/server/session";
+import designShot from "../../public/shots/design.png";
 import editorShot from "../../public/shots/editor.png";
 import phoneShot from "../../public/shots/respondent-phone.png";
 import resultsShot from "../../public/shots/results.png";
 import slashShot from "../../public/shots/slash-menu.png";
+import templatesShot from "../../public/shots/templates.png";
 
 const TITLE = "Formpad: forms that feel like writing a document";
 const DESCRIPTION = "Type a question, press Enter, publish, share one link and read every answer in one table.";
@@ -101,6 +103,23 @@ export default async function Home() {
 
           <Feature
             reverse
+            title="Start from a form that works"
+            image={<Shot src={templatesShot} alt="Six templates: contact, feedback, webinar, coaching, order and job application" />}
+          >
+            Six templates cover contact, feedback, webinar sign-ups, coaching, orders and job applications.
+            Each one is complete, with conditions and a thank-you page. Change the words and publish.
+          </Feature>
+
+          <Feature
+            title="Make it look like yours"
+            image={<Shot src={designShot} alt="The design panel next to a form: colours, backgrounds and covers" />}
+          >
+            Pick a colour, a background and a cover, and see them on the form as you click. Text stays
+            readable in every combination.
+          </Feature>
+
+          <Feature
+            reverse
             title="One link, any screen"
             image={
               <div className="mx-auto w-[280px] overflow-hidden rounded-[28px] border border-line-strong bg-paper sm:w-[300px]">
@@ -150,7 +169,13 @@ function Feature({
   reverse?: boolean;
 }) {
   return (
-    <section className="grid items-center gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16">
+    <section
+      className={cn(
+        "grid items-center gap-10 md:gap-16",
+        // The picture gets the wide column on either side.
+        reverse ? "md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]" : "md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]",
+      )}
+    >
       <div className={cn(reverse && "md:order-2")}>
         <h2 className="text-[30px] font-semibold sm:text-[38px]">{title}</h2>
         <p className="mt-4 max-w-[520px] text-[17px] leading-relaxed text-ink-soft">{children}</p>

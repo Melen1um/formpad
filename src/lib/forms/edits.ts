@@ -1,5 +1,6 @@
 import { cloneBlock, convertBlock, newId } from "./blocks";
 import { LIMITS, isChoice, isQuestion, type Block, type BlockType, type Condition, type FormDefinition } from "./schema";
+import { compactTheme, resolveTheme, type ResolvedTheme } from "./theme";
 
 /** Pure edits used by the editor. Each returns a new definition and never mutates. */
 
@@ -13,6 +14,15 @@ export function arrayMove<T>(items: readonly T[], from: number, to: number): T[]
 
 export function setTitle(definition: FormDefinition, title: string): FormDefinition {
   return { ...definition, title: title.slice(0, LIMITS.title) };
+}
+
+/** Change the look. The default look is stored as no theme at all. */
+export function setTheme(definition: FormDefinition, change: Partial<ResolvedTheme>): FormDefinition {
+  const theme = compactTheme({ ...resolveTheme(definition.theme), ...change });
+  const next = { ...definition };
+  if (theme) next.theme = theme;
+  else delete next.theme;
+  return next;
 }
 
 export function mapBlock(

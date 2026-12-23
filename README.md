@@ -17,14 +17,16 @@ The respondent side is just as plain: no account, works on a phone, long forms s
 
 1. Open the live link and press **Try the demo account**. Four example forms are waiting: two live, one closed, one draft.
 2. Open **How was your order?** and look at **Results**: a summary per question and every response in a table, with CSV export.
-3. Go back to **Your forms**, press **New form**, type a title, then a question and Enter. Type `Your role /drop` and Enter to add a dropdown. Press **Publish**.
-4. Open the link in a private window and answer it. The response appears in **Results**.
+3. Go back to **Your forms** and press **New form**. Take a template, or a blank form: click a block, or type a question and Enter. `Your role /drop` and Enter adds a dropdown.
+4. Press **Design** and pick a colour and a cover. Press **Publish**.
+5. Open the link in a private window and answer it. The response appears in **Results**.
 
 ## Features and why these
 
 | Built | Why |
 |---|---|
 | Document-style editor: inline editing, `/` menu, `+` insert, drag and keyboard reordering, autosave | This is the product. If writing a form does not feel fast, nothing else matters. |
+| Six templates and a "Design" panel with colours, backgrounds and covers | A blank page is the hardest start, and people share a form only when it looks like theirs. Presets instead of uploads: every combination stays readable, and nobody can post an image to the shared demo. |
 | 9 question types (short and long answer, email, number, date, rating, single choice, checkboxes, dropdown) plus heading, text and page break | Covers the large majority of real forms (feedback, registration, applications) without becoming a survey tool. |
 | Draft and published versions, "Publish changes", close and reopen | Editing a live form must never break it for people who are filling it in. |
 | Public form with steps, validation in the browser and again on the server, thank-you screen, bot honeypot | The respondent experience decides whether a form gets answers at all. |
@@ -62,7 +64,7 @@ The code, the spec and the tests were written by an AI agent (Claude Code). My p
 1. **Spec first.** [`specs/`](specs) holds the constitution (rules), the spec (what and why, with acceptance criteria), the plan (how) and the task list. Every commit names its task.
 2. **Agent configuration.** [`CLAUDE.md`](CLAUDE.md) tells the agent what to read, the code rules and the definition of done.
 3. **Independent reviews.** After P0 and again at the end, a separate review agent with a fresh context read the code against the spec. The first review found an open redirect (`/\t/evil.com`), an autosave gap on in-app navigation and a publish race. The final review found a second redirect variant (`/.//evil.com`), an autosave queue disabled by React StrictMode in development, and embeds that grew but never shrank. Each review's findings were fixed in one commit with tests.
-4. **Verification.** 82 unit tests for the form logic, autosave and draft memory; Playwright end-to-end tests of the full journey, of a small screen and of layout stability in Chromium, WebKit and on an iPhone viewport; the same suite runs against the live site (`pnpm test:live`). Lighthouse on the live site, mobile profile: performance 95-99, accessibility 100, best practices 100, layout shift 0.
+4. **Verification.** 96 unit tests for the form logic, autosave, draft memory, templates and the contrast of every design; Playwright end-to-end tests of the full journey, templates and design, a small screen and layout stability in Chromium, WebKit and on an iPhone viewport; the same suite runs against the live site (`pnpm test:live`). Lighthouse on the live site, mobile profile: performance 95-99, accessibility 100, best practices 100, layout shift 0.
 
 Session logs, with an English summary of how the work was directed, are in [`docs/agent-logs`](docs/agent-logs).
 
@@ -73,9 +75,9 @@ In order of value for a real launch:
 1. **Email notification on new responses**, then webhooks and a Google Sheets sync. Creators should not have to check the dashboard.
 2. **Password reset and email verification** (needs an email provider; left out of the MVP on purpose).
 3. **Rate limiting and a captcha option on public forms.** Today there is a honeypot; sign-in already has database-backed rate limiting.
-4. **File upload question**, then **templates** to start from a filled form.
+4. **File upload question**, and with the same storage your own logo and cover image.
 5. **Drop-off analytics**: where respondents stop in multi-step forms, using partial submissions.
-6. **Themes and custom domains**, then **team workspaces** with roles.
+6. **Custom domains**, then **team workspaces** with roles.
 
 ## Run locally
 

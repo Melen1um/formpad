@@ -89,11 +89,11 @@ Every task ends with `pnpm typecheck && pnpm lint && pnpm test` green and the "C
 
 ## Phase 7. First impression
 
-- [ ] **T30 Form design.** Theme in the form definition, "Design" panel in the editor (colour, background, cover), public form, preview, notices and embed use it.
+- [x] **T30 Form design.** Theme in the form definition, "Design" panel in the editor (colour, background, cover), public form, preview, notices and embed use it.
   Check: US7 design points; unit tests for contrast and for returning to the default.
-- [ ] **T31 Templates.** Six templates, `/forms/new`, the empty dashboard shows them too.
+- [x] **T31 Templates.** Six templates, `/forms/new`, the empty dashboard shows them too.
   Check: unit test validates every template; a template form is published without edits in the e2e test.
-- [ ] **T32 Quick start.** Block type buttons in an empty form, an "All blocks" button next to the add line later on.
+- [x] **T32 Quick start.** Block type buttons in an empty form, an "All blocks" button next to the add line later on.
   Check: e2e adds a block with one click at desktop and phone width.
 - [ ] **T33 Demo, landing, delivery.** Example forms use designs, new screenshots, README, deploy, live check.
   Check: core journey, template and design pass on the live site at desktop and phone width; no layout shifts.

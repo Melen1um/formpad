@@ -83,6 +83,7 @@ const feedback: Example = {
   definition: {
     version: 1,
     title: "How was your order?",
+    theme: { accent: "clay", cover: "arcs" },
     blocks: [
       { id: "fb_intro", type: "paragraph", text: "Two minutes, five questions. Your answers go straight to the team that packed your order." },
       { id: "fb_rating", type: "rating", label: "How happy are you with your order overall?", required: true },
@@ -156,6 +157,7 @@ const meetup: Example = {
   definition: {
     version: 1,
     title: "Product meetup registration",
+    theme: { accent: "blue", cover: "tiles" },
     blocks: [
       { id: "mt_h1", type: "heading", text: "About you" },
       { id: "mt_name", type: "short_text", label: "Full name", required: true, placeholder: "As it should appear on your badge" },
@@ -232,6 +234,7 @@ const lunch: Example = {
   definition: {
     version: 1,
     title: "Team lunch: where do we go?",
+    theme: { accent: "olive", background: "tint", cover: "hills" },
     blocks: [
       {
         id: "tl_place",
@@ -267,6 +270,7 @@ const application: Example = {
   definition: {
     version: 1,
     title: "Job application: Frontend Developer",
+    theme: { cover: "sheets" },
     blocks: [
       { id: "ja_intro", type: "paragraph", text: "Tell us about yourself. It takes about five minutes." },
       { id: "ja_name", type: "short_text", label: "Full name", required: true },

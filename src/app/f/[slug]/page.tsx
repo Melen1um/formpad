@@ -53,7 +53,7 @@ export default async function PublicFormPage({ params, searchParams }: Props) {
   }
   if (form.isClosed) {
     return (
-      <PublicShell embedded={embedded}>
+      <PublicShell embedded={embedded} theme={form.definition.theme}>
         <Notice title={form.definition.title.trim() || "This form"}>
           This form is closed and no longer accepts responses.
         </Notice>
@@ -62,7 +62,7 @@ export default async function PublicFormPage({ params, searchParams }: Props) {
   }
 
   return (
-    <PublicShell embedded={embedded}>
+    <PublicShell embedded={embedded} theme={form.definition.theme}>
       <FormRenderer slug={form.slug} definition={form.definition} settings={form.settings} embedded={embedded} />
       {embedded ? <EmbedResizer /> : null}
     </PublicShell>

@@ -87,6 +87,12 @@ export function FormWorkspaceProvider({ init, children }: { init: WorkspaceInit;
       ),
   );
 
+  // Opened from a slightly scrolled page, the browser keeps that offset and the first row
+  // stays hidden under the sticky header. Larger offsets are a restored position: keep them.
+  useEffect(() => {
+    if (window.scrollY > 0 && window.scrollY < 160) window.scrollTo(0, 0);
+  }, []);
+
   // Leaving the form inside the app (breadcrumb, back button) unmounts this provider:
   // send what is pending, then stop the timers.
   useEffect(() => {

@@ -12,6 +12,7 @@ import {
   isQuestion,
   type FormDefinition,
 } from "@/lib/forms/schema";
+import { findTemplate } from "@/lib/forms/templates";
 import * as data from "@/server/forms";
 import { getCurrentUser, requireUser } from "@/server/session";
 
@@ -31,9 +32,10 @@ function parseDefinition(input: unknown): FormDefinition | null {
   return parsed.success ? sanitizeLogic(parsed.data).definition : null;
 }
 
-export async function createFormAction() {
+/** The "template" field is optional; anything unknown gives a blank form. */
+export async function createFormAction(input: FormData) {
   const user = await requireUser();
-  const id = await data.createForm(user.id);
+  const id = await data.createForm(user.id, findTemplate(input.get("template")));
   revalidatePath("/forms");
   redirect(`/forms/${id}/edit`);
 }

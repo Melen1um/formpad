@@ -207,7 +207,7 @@ function ChoiceOption({
       className={cn(
         "flex min-h-12 cursor-pointer items-center gap-3 rounded-[var(--radius-control)] border px-4 py-2.5 text-[15px] transition-colors",
         "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent",
-        checked ? "border-ink bg-canvas" : "border-line-strong bg-paper hover:border-faint",
+        checked ? "border-accent bg-accent-soft" : "border-line-strong bg-paper hover:border-faint",
       )}
     >
       <input type={multi ? "checkbox" : "radio"} name={name} checked={checked} onChange={onToggle} className="peer sr-only" />

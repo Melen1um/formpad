@@ -140,11 +140,27 @@ export function isTextLike(block: Block): block is TextLikeBlock {
   return (TEXT_LIKE_TYPES as readonly string[]).includes(block.type);
 }
 
+/** Presets of the form's look; theme.ts holds their names and colours. */
+export const ACCENT_IDS = ["pine", "blue", "plum", "berry", "clay", "ochre", "olive", "ink"] as const;
+export const BACKGROUND_IDS = ["white", "grey", "tint"] as const;
+export const COVER_IDS = ["plain", "arcs", "sheets", "hills", "tiles"] as const;
+export type AccentId = (typeof ACCENT_IDS)[number];
+export type BackgroundId = (typeof BACKGROUND_IDS)[number];
+export type CoverId = (typeof COVER_IDS)[number];
+
+const themeSchema = z.object({
+  accent: z.enum(ACCENT_IDS).optional(),
+  background: z.enum(BACKGROUND_IDS).optional(),
+  cover: z.enum(COVER_IDS).optional(),
+});
+export type FormTheme = z.infer<typeof themeSchema>;
+
 export const formDefinitionSchema = z
   .object({
     version: z.literal(1),
     title: z.string().max(LIMITS.title),
     blocks: z.array(blockSchema).max(LIMITS.blocks),
+    theme: themeSchema.optional(),
   })
   .superRefine((def, ctx) => {
     const seen = new Set<string>();

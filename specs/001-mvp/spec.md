@@ -48,8 +48,14 @@ Priorities: **P0** is the MVP and must be finished and polished. **P1** is built
 
 Why these three: conditional logic and multi-step pages are what separates a form builder from a static HTML form; the summary is what a creator looks at first; embedding is how forms are used on real sites.
 
+### Phase 7: first impression (added after a second look at the finished product)
+A new form opened as an almost empty screen and every form looked the same. Moved up from P2, in this order:
+1. **Form design**: accent colour, page background and a cover picked from presets, shown live in the editor and on the public form. No uploads: they need file storage and moderation, and the demo account is shared.
+2. **Templates**: six ready forms next to the blank one, on the "New form" page and on the empty dashboard.
+3. **Quick start in an empty form**: every block type is a visible button, so nobody has to know about `/`.
+
 ### P2: next steps (not built)
-Email notifications on new responses, webhooks and integrations (Google Sheets, Zapier), file upload, templates gallery, themes and custom branding, partial submissions and drop-off analytics, password reset and email verification, team workspaces, rate limiting and captcha, custom domains, answer piping and calculated fields.
+Email notifications on new responses, webhooks and integrations (Google Sheets, Zapier), file upload, own logo and cover images, partial submissions and drop-off analytics, password reset and email verification, team workspaces, rate limiting and captcha, custom domains, answer piping and calculated fields.
 
 ### Out of scope
 Payments, subscriptions, pricing plans (out of scope).
@@ -63,7 +69,8 @@ Payments, subscriptions, pricing plans (out of scope).
 - On the sign-in and sign-up pages, "Try the demo account" signs in to the shared demo account in one click (changed from "fills in the credentials" during the P0 review: one click is what a visitor needs).
 
 **US2. Create and edit a form**
-- When I click "New form", a form is created and the editor opens with the title focused.
+- When I click "New form", I choose between a blank form and a template. A blank form opens with the title focused, a template opens as a complete form that I can publish at once.
+- In a form without blocks I see every block type as a button; clicking one adds it and puts the caret in it.
 - When I type `/` on an empty line, a menu of block types opens and is fully visible, also at the bottom of the screen; typing filters it; Enter inserts the highlighted block; Esc closes it.
 - When I change anything, the status shows "Saving" and then "Saved" within about a second; reloading the page shows my changes.
 - When I leave a form and open it again, from the list or with the Back button, I see my latest edits, also when the last autosave had not finished.
@@ -92,6 +99,13 @@ Payments, subscriptions, pricing plans (out of scope).
 - When I set "show if Q1 equals Yes" on Q2, the public form shows Q2 only after Q1 is answered "Yes".
 - If Q2 is required but hidden, the form can be submitted without it, and the stored response does not contain it.
 - A condition can only reference questions placed above it; moving blocks that would break a condition removes it and tells me.
+
+**US7. Form design and templates**
+- When I open "Design" and pick a colour, a background or a cover, the form in the editor changes at once and the choice is saved like any other edit.
+- The public form, its closed notice, its thank-you screen and the embed use the published design; a design change goes live with "Publish changes".
+- Going back to the default look leaves no "Unpublished changes" behind.
+- Text and buttons keep a contrast of at least 4.5:1 in every combination.
+- Every template is valid: its conditions work and it can be published without edits.
 
 ## 5. Success criteria
 - A visitor with the demo account can create, publish and submit a form in under 3 minutes without reading instructions.

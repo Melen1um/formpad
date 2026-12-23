@@ -86,3 +86,14 @@ Every task ends with `pnpm typecheck && pnpm lint && pnpm test` green and the "C
   Check: `stability.spec.ts` compares every creator page with and without scripts in Chromium, WebKit and on an iPhone; `scrollbar.spec.ts` runs with visible scrollbars in CI.
 - [x] **T29 No layout shifts on a first visit.** With an empty cache, text wrapped again when the fonts arrived (up to 0.41 on the dashboard at 768 px). Stand-in fonts are scaled to ours weight by weight, widths no longer depend on the font (`ch`), the headline has fixed line breaks.
   Check: `first-visit.spec.ts` delays the fonts and keeps the shift under 0.02 at 1440, 768 and 390 px.
+
+## Phase 7. First impression
+
+- [ ] **T30 Form design.** Theme in the form definition, "Design" panel in the editor (colour, background, cover), public form, preview, notices and embed use it.
+  Check: US7 design points; unit tests for contrast and for returning to the default.
+- [ ] **T31 Templates.** Six templates, `/forms/new`, the empty dashboard shows them too.
+  Check: unit test validates every template; a template form is published without edits in the e2e test.
+- [ ] **T32 Quick start.** Block type buttons in an empty form, an "All blocks" button next to the add line later on.
+  Check: e2e adds a block with one click at desktop and phone width.
+- [ ] **T33 Demo, landing, delivery.** Example forms use designs, new screenshots, README, deploy, live check.
+  Check: core journey, template and design pass on the live site at desktop and phone width; no layout shifts.

@@ -74,7 +74,9 @@ Status is derived, not stored: `published is null` -> Draft; `is_closed` -> Clos
 ### Form definition (in `src/lib/forms/schema.ts`)
 
 ```ts
-type FormDefinition = { version: 1; title: string; blocks: Block[] };
+type FormDefinition = { version: 1; title: string; blocks: Block[]; theme?: FormTheme };
+
+type FormTheme = { accent?: AccentId; background?: BackgroundId; cover?: CoverId };  // presets, see theme.ts
 
 type Block =
   | { id; type: 'short_text' | 'long_text' | 'email' | 'number'; label; help?; placeholder?; required; logic? }
@@ -93,6 +95,10 @@ type Condition = {
 Conditions match only when the source question has an answer: `equals`, `not_equals` and `contains` are false for an empty source, so a follow-up never shows before its trigger is answered. A question whose source is hidden treats the source as empty, so hiding cascades.
 
 Block ids are short random strings created in the browser. Limits enforced by the schema: 200 blocks, 50 options per question, label 500 chars, short answer 500 chars, long answer 10 000 chars.
+
+**Design.** The theme is part of the definition, so autosave, publishing and "Unpublished changes" cover it without extra code, and old forms need no migration. Only preset ids are stored. `theme.ts` turns them into CSS variables that override the accent tokens inside the form; a unit test checks the contrast of every combination. Default values are not stored, so returning to the default equals never having changed it. Covers are SVG drawn in the accent colour (`form-cover.tsx`): no files, no uploads, a fixed height.
+
+**Templates.** `templates.ts` holds complete definitions with settings. `createFormAction` receives a template id and copies the definition into a new form; an unknown id gives a blank form.
 
 ### Answers
 
@@ -123,6 +129,7 @@ Block ids are short random strings created in the browser. Limits enforced by th
 | `/` | everyone | Landing |
 | `/login`, `/signup` | signed out | Auth forms (`/login` has "Use demo account") |
 | `/forms` | creator | Dashboard |
+| `/forms/new` | creator | Blank form or a template |
 | `/forms/[id]/edit` | owner | Editor |
 | `/forms/[id]/share` | owner | Link, open, embed snippet |
 | `/forms/[id]/results` | owner | Summary + submissions table + detail drawer |
@@ -144,7 +151,7 @@ src/
     editor/               canvas, block views, slash menu, block toolbar, logic editor, reducer, autosave
     public-form/          renderer, step navigation, field components
     results/              stats, table, detail drawer, summary charts
-  lib/forms/              schema.ts, blocks.ts, logic.ts, validate.ts, csv.ts, summary.ts (+ *.test.ts)
+  lib/forms/              schema.ts, blocks.ts, theme.ts, templates.ts, logic.ts, validate.ts, csv.ts, summary.ts (+ *.test.ts)
   server/
     db/schema.ts, db/index.ts
     auth.ts, session.ts
